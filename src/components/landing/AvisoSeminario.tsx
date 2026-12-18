@@ -74,14 +74,15 @@ export default function AvisoSeminario() {
           justify-content: center;
           padding: 0.45rem 2.5rem;
           background-color: var(--landing-primary);
-          color: var(--landing-primary-foreground);
+          color: #fff;
           font-family: var(--landing-font-body);
           font-size: var(--landing-text-small);
           line-height: 1.3;
           text-align: center;
         }
-        .landing-aviso-texto {
+        .landing-aviso .landing-aviso-texto {
           margin: 0;
+          color: #fff;
           display: flex;
           flex-wrap: wrap;
           align-items: center;
@@ -89,8 +90,8 @@ export default function AvisoSeminario() {
           gap: 0.15rem 0.5rem;
         }
         .landing-aviso-nombre { font-weight: 700; }
-        .landing-aviso-link {
-          color: inherit;
+        .landing-aviso .landing-aviso-link {
+          color: #fff;
           font-weight: 700;
           text-decoration: underline;
           text-underline-offset: 3px;
