@@ -222,18 +222,12 @@ export default function SeminarioForm({ seminario }: Props) {
           value={campos.phone}
           onChange={e => cambiar('phone', e.target.value)}
           aria-invalid={!!errores.phone}
-          aria-describedby={describe('phone', id('phone-ayuda'))}
+          aria-describedby={describe('phone')}
           maxLength={30}
         />
-        <p className="sem-ayuda" id={id('phone-ayuda')}>
-          Te escribimos a este número para confirmar tu lugar.
-        </p>
         {error('phone')}
       </div>
 
-      <p className="sem-totales">
-        Valor <strong>{pesos(seminario.precio)}</strong> · Seña para reservar <strong>{pesos(seminario.sena)}</strong>
-      </p>
 
       <div className="sem-campo sem-campo-check">
         <input
