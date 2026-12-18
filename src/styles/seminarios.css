@@ -1,0 +1,505 @@
+/*
+ * Página /seminarios — estilo propio, aislado bajo `.seminarios-page`.
+ * Sigue los flyers del seminario (papel crema, violeta, terracota, arco con la vasija).
+ * No usa los tokens de la landing (`.landing-page`) ni los del admin: este estilo es solo
+ * para esta página. Las fuentes (Fraunces e Instrument Sans) están alojadas en
+ * /public/seminarios/fonts y solo se cargan al entrar acá.
+ */
+
+/* ---------- Tipografías (subset latin, alojadas en el proyecto) ---------- */
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/seminarios/fonts/fraunces-latin-full-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/seminarios/fonts/fraunces-latin-full-italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/seminarios/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Tokens ---------- */
+
+.seminarios-page {
+  --sem-violeta: #583a8f;
+  --sem-violeta-hover: #47307a;
+  --sem-terracota: #a95a36;       /* solo en textos desde 24 px y en detalles */
+  --sem-terracota-os: #8f4a2b;    /* textos chicos en terracota */
+  --sem-crema: #f2eadf;
+  --sem-crema-claro: #faf6ef;
+
+  --sem-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sem-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Tamaños: celular (375 px) → escritorio (1280 px) */
+  --sem-fs-titulo: clamp(52px, calc(52px + 52 * (100vw - 375px) / 905), 104px);
+  --sem-fs-seccion: clamp(38px, calc(38px + 26 * (100vw - 375px) / 905), 64px);
+  --sem-fs-bajada: clamp(26px, calc(26px + 14 * (100vw - 375px) / 905), 40px);
+  --sem-fs-dato: clamp(22px, calc(22px + 10 * (100vw - 375px) / 905), 32px);
+  --sem-fs-antetitulo: clamp(13px, calc(13px + 2 * (100vw - 375px) / 905), 15px);
+  --sem-fs-texto: clamp(17px, calc(17px + 1 * (100vw - 375px) / 905), 18px);
+
+  --sem-pad: clamp(24px, 6vw, 56px);
+  --sem-seccion-y: clamp(72px, 11vw, 140px);
+
+  min-height: 100vh;
+  color: var(--sem-violeta);
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-texto);
+  font-weight: 400;
+  line-height: 1.6;
+  background-color: var(--sem-crema);
+  /* Papel crema en toda la página. El recurso es un mosaico espejado (sin costuras)
+     de 1512×1400 mostrado a la mitad para que el grano se vea nítido. */
+  background-image: url('/seminarios/fondo-papel.webp');
+  background-size: 756px 700px;
+  background-repeat: repeat;
+  -webkit-font-smoothing: antialiased;
+}
+
+.seminarios-page *,
+.seminarios-page *::before,
+.seminarios-page *::after {
+  box-sizing: border-box;
+}
+
+.seminarios-page h1,
+.seminarios-page h2,
+.seminarios-page h3,
+.seminarios-page p,
+.seminarios-page ol,
+.seminarios-page dl,
+.seminarios-page dd {
+  margin: 0;
+  padding: 0;
+}
+
+.seminarios-page h1,
+.seminarios-page h2,
+.seminarios-page h3 {
+  font-family: var(--sem-serif);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+  color: var(--sem-violeta);
+}
+
+.seminarios-page a {
+  color: inherit;
+}
+
+.seminarios-page :focus-visible {
+  outline: 3px solid var(--sem-terracota-os);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sem-container {
+  width: min(100% - 2 * var(--sem-pad), 1120px);
+  margin-inline: auto;
+}
+
+/* Texto de lectura: alineado a la izquierda, 60–65 caracteres */
+.sem-lectura {
+  max-width: 62ch;
+  text-align: left;
+}
+
+/* ---------- Elementos repetidos ---------- */
+
+.sem-antetitulo {
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-antetitulo);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--sem-violeta);
+}
+
+.sem-h2 {
+  font-size: var(--sem-fs-seccion);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.sem-separador {
+  width: 120px;
+  height: 2px;
+  margin: 0 auto;
+  background: var(--sem-terracota);
+}
+
+.sem-seccion {
+  padding-block: var(--sem-seccion-y);
+}
+
+.sem-seccion > .sem-container > .sem-antetitulo {
+  margin-bottom: 20px;
+}
+
+.sem-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 14px 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sem-violeta);
+  color: var(--sem-crema);
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-texto);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.seminarios-page .sem-boton,
+.seminarios-page .sem-boton:visited {
+  color: var(--sem-crema);
+}
+
+.sem-boton:hover {
+  background: var(--sem-violeta-hover);
+}
+
+/* ---------- Portada ---------- */
+
+.sem-portada {
+  padding-block: 28px clamp(48px, 8vw, 96px);
+}
+
+.sem-logo {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.sem-portada-grid {
+  display: grid;
+  gap: 40px;
+  margin-top: clamp(28px, 6vw, 56px);
+  justify-items: center;
+  text-align: center;
+}
+
+.sem-portada-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.sem-titulo {
+  font-size: var(--sem-fs-titulo);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.sem-titulo em {
+  font-style: italic;
+}
+
+.sem-bajada {
+  font-family: var(--sem-serif);
+  font-style: italic;
+  font-size: var(--sem-fs-bajada);
+  line-height: 1.15;
+  color: var(--sem-terracota);
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sem-portada-texto .sem-boton {
+  margin-top: 10px;
+}
+
+.sem-cupo-aviso {
+  font-size: 15px;
+  color: var(--sem-violeta);
+}
+
+/* Arco: media circunferencia arriba, esquinas de abajo apenas redondeadas (~20 px).
+   Los radios horizontales y verticales se dan por separado para que el arco sea
+   un semicírculo exacto en proporción 5:6. */
+.sem-arco {
+  width: min(100%, 440px);
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  border-radius: 50% 50% 20px 20px / 41.667% 41.667% 20px 20px;
+  background: var(--sem-crema);
+}
+
+.sem-arco img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 900px) {
+  .sem-portada {
+    padding-top: 36px;
+  }
+
+  .sem-logo {
+    margin-inline: 0;
+  }
+
+  .sem-portada-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(40px, 6vw, 96px);
+    align-items: center;
+    justify-items: stretch;
+    text-align: left;
+    min-height: min(78vh, 760px);
+  }
+
+  .sem-portada-texto {
+    align-items: flex-start;
+    gap: 22px;
+  }
+
+  .sem-arco {
+    justify-self: end;
+    width: min(100%, 460px);
+  }
+}
+
+/* ---------- La propuesta ---------- */
+
+.sem-propuesta-texto {
+  font-family: var(--sem-serif);
+  font-size: var(--sem-fs-dato);
+  line-height: 1.25;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+  max-width: 26em;
+}
+
+/* ---------- La noche en 4 momentos ---------- */
+
+.sem-momentos {
+  list-style: none;
+  margin-top: clamp(36px, 6vw, 64px) !important;
+  display: grid;
+  gap: clamp(22px, 3.5vw, 36px);
+  counter-reset: momento;
+}
+
+.sem-momentos li {
+  counter-increment: momento;
+  display: grid;
+  grid-template-columns: clamp(44px, 8vw, 72px) 1fr;
+  align-items: baseline;
+  gap: 8px 12px;
+}
+
+.sem-momentos li::before {
+  content: counter(momento);
+  font-family: var(--sem-serif);
+  font-style: italic;
+  font-size: var(--sem-fs-bajada);
+  line-height: 1;
+  color: var(--sem-terracota);
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sem-momento-titulo {
+  font-size: var(--sem-fs-texto);
+  line-height: 1.4;
+}
+
+.sem-momento-detalle {
+  display: block;
+  margin-top: 4px;
+  color: var(--sem-violeta);
+  opacity: 0.85;
+}
+
+/* ---------- Quiénes lo dictan ---------- */
+
+.sem-personas {
+  display: grid;
+  gap: clamp(28px, 4vw, 40px);
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
+@media (min-width: 760px) {
+  .sem-personas {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 6vw, 80px);
+  }
+}
+
+.sem-persona h3 {
+  font-size: var(--sem-fs-dato);
+  line-height: 1.15;
+}
+
+.sem-persona-rol {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--sem-terracota-os);
+}
+
+.sem-persona p:last-child {
+  margin-top: 12px;
+  max-width: 40ch;
+}
+
+/* ---------- Info práctica ---------- */
+
+.sem-info {
+  display: grid;
+  gap: clamp(22px, 3vw, 32px) clamp(32px, 6vw, 80px);
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
+@media (min-width: 760px) {
+  .sem-info {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sem-info dt {
+  font-size: var(--sem-fs-antetitulo);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sem-terracota-os);
+  margin-bottom: 4px;
+}
+
+.sem-info dd {
+  font-family: var(--sem-serif);
+  font-size: var(--sem-fs-dato);
+  line-height: 1.25;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sem-info dd small {
+  display: block;
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-texto);
+  line-height: 1.5;
+}
+
+.sem-retiro {
+  margin-top: clamp(32px, 5vw, 56px) !important;
+}
+
+/* ---------- Cierre: formulario + pie, con la mancha rosada de acuarela ---------- */
+
+.sem-final {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--sem-seccion-y) 56px;
+}
+
+/* La mancha de acuarela aparece solo acá, al final, y se funde con el papel. */
+.sem-final::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: clamp(320px, 55vw, 640px);
+  z-index: -1;
+  background: url('/seminarios/fondo-acuarela.webp') center bottom / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 45%);
+  pointer-events: none;
+}
+
+.sem-form-titulo {
+  margin-bottom: 20px;
+}
+
+.sem-form-aviso {
+  max-width: 46ch;
+  color: var(--sem-violeta);
+}
+
+.sem-pie {
+  margin-top: clamp(72px, 12vw, 140px);
+  text-align: center;
+}
+
+.sem-pie .sem-logo {
+  margin-inline: auto;
+  width: 150px;
+}
+
+.sem-pie p {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--sem-violeta);
+}
+
+.sem-pie a {
+  text-underline-offset: 3px;
+}
+
+/* ---------- Estados (cargando / error / no disponible) ---------- */
+
+.sem-estado {
+  min-height: 70vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+  padding: 48px var(--sem-pad);
+}
+
+.sem-estado h1 {
+  font-size: var(--sem-fs-seccion);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Movimiento: una aparición suave de la portada ---------- */
+
+@keyframes sem-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sem-aparece {
+    animation: sem-aparecer 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--sem-delay, 0s);
+  }
+}
+
+.sem-solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -1,0 +1,303 @@
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import '@/styles/seminarios.css';
+import {
+  fetchSeminarioPublico,
+  fechaCorta,
+  fechaLarga,
+  hora,
+  horario,
+  pesos,
+  type SeminarioPublico,
+} from '@/lib/seminarios';
+
+const MOMENTOS = [
+  { titulo: 'Bienvenida, brindis y tapeo' },
+  {
+    titulo: 'Clase sobre cinco estilos cerámicos',
+    detalle: 'Condorhuasi, Candelaria, Ciénaga, Aguada y Santa María',
+  },
+  { titulo: 'Pintura de tu vasija', detalle: 'Ya viene lista para pintar.' },
+  { titulo: 'Cena con menú andino' },
+];
+
+/** "Cerámica y Arqueología" → la "y" va en itálica, como en el flyer. */
+function Nombre({ nombre }: { nombre: string }) {
+  const partes = nombre.split(' y ');
+  return (
+    <>
+      {partes.map((parte, i) => (
+        <Fragment key={i}>
+          {i > 0 && (
+            <>
+              {' '}
+              <em>y</em>{' '}
+            </>
+          )}
+          {parte}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+type Estado =
+  | { tipo: 'cargando' }
+  | { tipo: 'error' }
+  | { tipo: 'no-disponible' }
+  | { tipo: 'listo'; seminario: SeminarioPublico };
+
+export default function Seminarios() {
+  const { slug } = useParams();
+  const [estado, setEstado] = useState<Estado>({ tipo: 'cargando' });
+  const inscripcionRef = useRef<HTMLElement>(null);
+
+  const cargar = useCallback(async () => {
+    setEstado({ tipo: 'cargando' });
+    try {
+      const seminario = await fetchSeminarioPublico(slug);
+      setEstado(seminario ? { tipo: 'listo', seminario } : { tipo: 'no-disponible' });
+    } catch {
+      setEstado({ tipo: 'error' });
+    }
+  }, [slug]);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  // Título y descripción propios (para la pestaña y para buscadores). Para el link que se
+  // comparte en WhatsApp/Instagram, que no ejecutan JavaScript, ver public/seminarios/compartir.html.
+  const nombre = estado.tipo === 'listo' ? estado.seminario.nombre : null;
+  useEffect(() => {
+    const titleAnterior = document.title;
+    const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const descAnterior = metaDesc?.content;
+
+    document.title = nombre ? `${nombre} · Seminario en Silicer` : 'Seminario · Silicer';
+    if (metaDesc) {
+      metaDesc.content =
+        'Una noche para conocer cinco estilos de la cerámica prehispánica del Noroeste argentino, pintar tu propia vasija y cerrar con una cena andina. En Silicer, Río Cuarto.';
+    }
+    return () => {
+      document.title = titleAnterior;
+      if (metaDesc && descAnterior !== undefined) metaDesc.content = descAnterior;
+    };
+  }, [nombre]);
+
+  const irAlFormulario = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const destino = inscripcionRef.current;
+    if (!destino) return;
+    e.preventDefault();
+    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    destino.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+    destino.focus({ preventScroll: true });
+  };
+
+  if (estado.tipo !== 'listo') {
+    return (
+      <div className="seminarios-page">
+        <div className="sem-estado" role={estado.tipo === 'cargando' ? 'status' : undefined} aria-busy={estado.tipo === 'cargando'}>
+          <img className="sem-logo" src="/logo.svg" alt="Silicer" width={120} height={31} />
+          {estado.tipo === 'cargando' && <p>Cargando…</p>}
+          {estado.tipo === 'error' && (
+            <>
+              <h1>No pudimos cargar el seminario</h1>
+              <p>Revisá tu conexión e intentá de nuevo.</p>
+              <button type="button" className="sem-boton" onClick={cargar}>
+                Reintentar
+              </button>
+            </>
+          )}
+          {estado.tipo === 'no-disponible' && (
+            <>
+              <h1>Este seminario no está disponible</h1>
+              <p>Puede que ya se haya realizado o que todavía no esté publicado.</p>
+              <Link className="sem-boton" to="/">
+                Ir al inicio
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const s = estado.seminario;
+  const completo = s.lugares_disponibles <= 0;
+
+  return (
+    <main className="seminarios-page">
+      {/* 1. Portada */}
+      <header className="sem-portada">
+        <div className="sem-container">
+          <img className="sem-logo" src="/logo.svg" alt="Silicer" width={120} height={31} />
+
+          <div className="sem-portada-grid">
+            <div className="sem-portada-texto">
+              <p className="sem-antetitulo sem-aparece" style={{ ['--sem-delay' as string]: '0s' }}>
+                Seminario · {fechaCorta(s.starts_at)} · {hora(s.starts_at)} h
+              </p>
+              <h1 className="sem-titulo sem-aparece" style={{ ['--sem-delay' as string]: '0.08s' }}>
+                <Nombre nombre={s.nombre} />
+              </h1>
+              {s.bajada && (
+                <p className="sem-bajada sem-aparece" style={{ ['--sem-delay' as string]: '0.16s' }}>
+                  {s.bajada}
+                </p>
+              )}
+              <a
+                className="sem-boton sem-aparece"
+                style={{ ['--sem-delay' as string]: '0.24s' }}
+                href="#inscripcion"
+                onClick={irAlFormulario}
+              >
+                Quiero inscribirme
+              </a>
+              <p className="sem-cupo-aviso sem-aparece" style={{ ['--sem-delay' as string]: '0.3s' }}>
+                {completo
+                  ? 'Cupo completo'
+                  : `Cupo limitado: ${s.lugares_disponibles} ${s.lugares_disponibles === 1 ? 'lugar disponible' : 'lugares disponibles'}`}
+              </p>
+            </div>
+
+            <div className="sem-arco sem-aparece" style={{ ['--sem-delay' as string]: '0.2s' }}>
+              <img
+                src="/seminarios/vasija-864.webp"
+                srcSet="/seminarios/vasija-480.webp 480w, /seminarios/vasija-864.webp 864w"
+                sizes="(min-width: 900px) 460px, min(100vw - 48px, 440px)"
+                width={864}
+                height={1037}
+                alt="Vasija de cerámica con una guarda pintada en rojo y negro, sobre una mesa de taller"
+                // React 18 solo reconoce el atributo en minúsculas
+                {...({ fetchpriority: 'high' } as Record<string, string>)}
+              />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* 2. La propuesta */}
+      <section className="sem-seccion" aria-labelledby="propuesta-titulo">
+        <div className="sem-container">
+          <h2 id="propuesta-titulo" className="sem-antetitulo">
+            La propuesta
+          </h2>
+          <p className="sem-propuesta-texto">
+            Una noche para conocer cinco estilos de la cerámica prehispánica del Noroeste argentino, pintar tu propia
+            vasija inspirada en uno de ellos y cerrar con una cena andina. No hace falta experiencia previa.
+          </p>
+        </div>
+      </section>
+
+      <div className="sem-separador" aria-hidden="true" />
+
+      {/* 3. La noche en 4 momentos */}
+      <section className="sem-seccion" aria-labelledby="momentos-titulo">
+        <div className="sem-container">
+          <p className="sem-antetitulo">{s.nombre}</p>
+          <h2 id="momentos-titulo" className="sem-h2">
+            Una noche en
+            <br />4 momentos
+          </h2>
+          <ol className="sem-momentos">
+            {MOMENTOS.map(m => (
+              <li key={m.titulo}>
+                <span className="sem-momento-titulo">
+                  {m.titulo}
+                  {m.detalle && <span className="sem-momento-detalle">{m.detalle}</span>}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <div className="sem-separador" aria-hidden="true" />
+
+      {/* 4. Quiénes lo dictan */}
+      <section className="sem-seccion" aria-labelledby="dictan-titulo">
+        <div className="sem-container">
+          <h2 id="dictan-titulo" className="sem-antetitulo">
+            Quiénes lo dictan
+          </h2>
+          <div className="sem-personas">
+            <article className="sem-persona">
+              <h3>Carola Del Bel</h3>
+              <p className="sem-persona-rol">Ceramista y dueña de Silicer</p>
+              <p>Guía la parte práctica de la noche.</p>
+            </article>
+            <article className="sem-persona">
+              <h3>Dr. Ezequiel Del Bel</h3>
+              <p className="sem-persona-rol">Doctor en arqueología</p>
+              <p>Da la clase sobre los estilos cerámicos y su contexto.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <div className="sem-separador" aria-hidden="true" />
+
+      {/* 5. Info práctica */}
+      <section className="sem-seccion" aria-labelledby="info-titulo">
+        <div className="sem-container">
+          <h2 id="info-titulo" className="sem-antetitulo">
+            Info práctica
+          </h2>
+          <dl className="sem-info">
+            <div>
+              <dt>Fecha</dt>
+              <dd>{fechaLarga(s.starts_at)}</dd>
+            </div>
+            <div>
+              <dt>Horario</dt>
+              <dd>{horario(s.starts_at, s.ends_at)} h</dd>
+            </div>
+            <div>
+              <dt>Lugar</dt>
+              <dd>
+                Silicer
+                <small>Amadeo Mozart 169, Río Cuarto, Córdoba</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Precio</dt>
+              <dd>
+                {pesos(s.precio)} por persona
+                <small>Reservás tu lugar con una seña de {pesos(s.sena)} por persona.</small>
+              </dd>
+            </div>
+          </dl>
+          <p className="sem-retiro sem-lectura">
+            Tu vasija pasa por el horno y la retirás unas 2 semanas después. Te avisamos por WhatsApp.
+          </p>
+        </div>
+      </section>
+
+      {/* 6. Inscripción (el formulario se suma en la etapa 3) + pie, sobre la acuarela */}
+      <div className="sem-final">
+        <section id="inscripcion" ref={inscripcionRef} tabIndex={-1} aria-labelledby="inscripcion-titulo">
+          <div className="sem-container">
+            <p className="sem-antetitulo">Inscripción</p>
+            <h2 id="inscripcion-titulo" className="sem-h2 sem-form-titulo">
+              Reservá tu lugar
+            </h2>
+            <p className="sem-form-aviso">
+              {completo
+                ? 'Cupo completo. Escribinos por WhatsApp y te avisamos si se libera un lugar.'
+                : 'El formulario de inscripción se habilita muy pronto.'}
+            </p>
+          </div>
+        </section>
+
+        <footer className="sem-pie sem-container">
+          <img className="sem-logo" src="/logo.svg" alt="Silicer" width={150} height={39} />
+          <p>
+            Amadeo Mozart 169, Río Cuarto, Córdoba ·{' '}
+            <Link to="/">silicer.com.ar</Link>
+          </p>
+        </footer>
+      </div>
+    </main>
+  );
+}
