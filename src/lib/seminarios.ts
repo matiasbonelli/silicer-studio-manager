@@ -38,7 +38,7 @@ export async function fetchSeminarioPublico(slug?: string): Promise<SeminarioPub
       slug: slug ?? 'ceramica-y-arqueologia',
       nombre: 'Cerámica y Arqueología',
       bajada: 'Un viaje al pasado',
-      starts_at: '2027-01-07T18:00:00-03:00',
+      starts_at: '2027-01-07T18:30:00-03:00',
       ends_at: '2027-01-07T22:00:00-03:00',
       precio: 75000,
       sena: 37500,
