@@ -113,10 +113,11 @@
   margin-inline: auto;
 }
 
-/* Texto de lectura: alineado a la izquierda, 60–65 caracteres */
-.sem-lectura {
+/* Texto de lectura: centrado, con un ancho cómodo (60–65 caracteres) */
+.seminarios-page .sem-lectura {
   max-width: 62ch;
-  text-align: left;
+  margin-inline: auto;
+  text-align: center;
 }
 
 /* ---------- Elementos repetidos ---------- */
@@ -144,8 +145,14 @@
   background: var(--sem-terracota);
 }
 
+/* Cada sección ocupa la altura de la pantalla (hasta un tope) y su contenido queda
+   centrado, tanto de lado a lado como de arriba a abajo. */
 .sem-seccion {
-  padding-block: var(--sem-seccion-y);
+  display: flex;
+  align-items: center;
+  min-height: min(100svh, 820px);
+  padding-block: clamp(56px, 9vw, 112px);
+  text-align: center;
 }
 
 .sem-seccion > .sem-container > .sem-antetitulo {
@@ -183,7 +190,16 @@
 /* ---------- Portada ---------- */
 
 .sem-portada {
-  padding-block: 28px clamp(48px, 8vw, 96px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-block: 28px clamp(40px, 6vw, 72px);
+}
+
+.sem-portada > .sem-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
 .sem-logo {
@@ -195,8 +211,10 @@
 
 .sem-portada-grid {
   display: grid;
+  flex: 1;
+  align-content: center;   /* centrado vertical dentro de la pantalla */
   gap: 40px;
-  margin-top: clamp(28px, 6vw, 56px);
+  margin-top: clamp(20px, 4vw, 40px);
   justify-items: center;
   text-align: center;
 }
@@ -259,21 +277,15 @@
     padding-top: 36px;
   }
 
-  .sem-logo {
-    margin-inline: 0;
-  }
-
+  /* Escritorio: texto a un lado y arco al otro, los dos centrados en altura */
   .sem-portada-grid {
     grid-template-columns: 1.15fr 0.85fr;
     gap: clamp(40px, 6vw, 96px);
     align-items: center;
     justify-items: stretch;
-    text-align: left;
-    min-height: min(78vh, 760px);
   }
 
   .sem-portada-texto {
-    align-items: flex-start;
     gap: 22px;
   }
 
@@ -285,30 +297,34 @@
 
 /* ---------- La propuesta ---------- */
 
-.sem-propuesta-texto {
+.seminarios-page .sem-propuesta-texto {
   font-family: var(--sem-serif);
   font-size: var(--sem-fs-dato);
   line-height: 1.25;
   font-variation-settings: 'SOFT' 0, 'WONK' 1;
   max-width: 26em;
+  margin-inline: auto;
 }
 
 /* ---------- La noche en 4 momentos ---------- */
 
+/* Dos momentos por lado: 1 y 2 arriba, 3 y 4 abajo; cada uno con su número encima. */
 .sem-momentos {
   list-style: none;
-  margin-top: clamp(36px, 6vw, 64px) !important;
+  margin: clamp(36px, 6vw, 64px) auto 0 !important;
+  max-width: 880px;
   display: grid;
-  gap: clamp(22px, 3.5vw, 36px);
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 5vw, 56px) clamp(20px, 5vw, 72px);
   counter-reset: momento;
 }
 
 .sem-momentos li {
   counter-increment: momento;
-  display: grid;
-  grid-template-columns: clamp(44px, 8vw, 72px) 1fr;
-  align-items: baseline;
-  gap: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .sem-momentos li::before {
@@ -362,7 +378,7 @@
 }
 
 .sem-persona p:last-child {
-  margin-top: 12px;
+  margin: 12px auto 0;
   max-width: 40ch;
 }
 
@@ -412,7 +428,13 @@
 .sem-final {
   position: relative;
   isolation: isolate;
-  padding-block: var(--sem-seccion-y) 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(56px, 9vw, 112px);
+  min-height: min(100svh, 820px);
+  padding-block: clamp(56px, 9vw, 112px) 48px;
+  text-align: center;
 }
 
 /* La mancha de acuarela aparece solo acá, al final, y se funde con el papel. */
@@ -432,13 +454,13 @@
   margin-bottom: 20px;
 }
 
-.sem-form-aviso {
+.seminarios-page .sem-form-aviso {
   max-width: 46ch;
+  margin-inline: auto;
   color: var(--sem-violeta);
 }
 
 .sem-pie {
-  margin-top: clamp(72px, 12vw, 140px);
   text-align: center;
 }
 

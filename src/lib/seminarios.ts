@@ -23,6 +23,24 @@ const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args?: Record
 /** Sin slug devuelve el próximo seminario activo con fecha futura (lo usa la barra de la
  * landing). Con slug, ese seminario si está activo. Devuelve null si no hay ninguno. */
 export async function fetchSeminarioPublico(slug?: string): Promise<SeminarioPublico | null> {
+  // Solo en desarrollo (`npm run dev`): con ?demo=1 en la URL se muestra un seminario de
+  // ejemplo, para poder ver la página aunque el seminario real todavía esté inactivo. En
+  // producción este bloque no existe (import.meta.env.DEV es false y el build lo descarta).
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')) {
+    return {
+      id: 'demo',
+      slug: slug ?? 'ceramica-y-arqueologia',
+      nombre: 'Cerámica y Arqueología',
+      bajada: 'Un viaje al pasado',
+      starts_at: '2027-01-07T18:00:00-03:00',
+      ends_at: '2027-01-07T22:00:00-03:00',
+      precio: 75000,
+      sena: 37500,
+      cupo: 10,
+      lugares_disponibles: 10,
+    };
+  }
+
   const { data, error } = await rpc('get_seminario_publico', { p_slug: slug ?? null });
   if (error) throw new Error(error.message);
   return (data as SeminarioPublico | null) ?? null;
