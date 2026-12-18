@@ -195,6 +195,12 @@
   color: var(--sem-crema);
 }
 
+/* Si "Quiénes lo dictan" va sobre crema (propuesta completa), el rol vuelve a terracota oscuro */
+.sem-bloque--crema .sem-persona-rol {
+  color: var(--sem-terracota-os);
+  opacity: 1;
+}
+
 /* Foto en duotono violeta (foto del taller, provisoria) con la tarjeta de info encima */
 .sem-bloque--foto {
   background-color: var(--sem-violeta);
@@ -799,6 +805,123 @@
 .seminarios-page .sem-form-resumen {
   font-size: 15px;
   font-weight: 500;
+}
+
+/* ---------- Propuesta "completa" (solo desarrollo, ?completa) ---------- */
+
+.seminarios-page.sem-completa {
+  --sem-fs-titulo: clamp(56px, calc(56px + 76 * (100vw - 375px) / 905), 132px);
+  --sem-fs-seccion: clamp(40px, calc(40px + 36 * (100vw - 375px) / 905), 76px);
+}
+
+/* Franja de los cinco estilos que se desplaza despacio (se detiene con "reducir movimiento") */
+.sem-cinta {
+  margin-top: clamp(36px, 6vw, 64px);
+  overflow: hidden;
+  border-block: 1px solid rgba(242, 234, 223, 0.35);
+  padding-block: 14px;
+}
+
+.sem-cinta-pista {
+  display: flex;
+  width: max-content;
+  animation: sem-cinta 40s linear infinite;
+}
+
+.sem-cinta ul {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sem-cinta li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  padding-inline: 28px;
+  font-family: var(--sem-serif);
+  font-style: italic;
+  font-size: var(--sem-fs-bajada);
+  line-height: 1.2;
+  color: var(--sem-crema);
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sem-cinta li::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: 56px;
+  border-radius: 50%;
+  background: var(--sem-crema);
+  opacity: 0.55;
+}
+
+@keyframes sem-cinta {
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sem-cinta-pista {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+
+  .sem-cinta ul:not(:first-child) {
+    display: none;
+  }
+
+  .sem-cinta ul {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .sem-cinta li:last-child::after {
+    display: none;
+  }
+}
+
+/* Banda con foto del taller en duotono terracota y una frase grande */
+.sem-bloque--banda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(300px, 42vw, 460px);
+  background-color: var(--sem-terracota-os);
+  background-image: linear-gradient(rgba(70, 34, 18, 0.42), rgba(70, 34, 18, 0.42)), url('/seminarios/banda-taller-900.webp');
+  background-size: cover;
+  background-position: center;
+  color: var(--sem-crema);
+}
+
+@media (min-width: 900px) {
+  .sem-bloque--banda {
+    background-image: linear-gradient(rgba(70, 34, 18, 0.42), rgba(70, 34, 18, 0.42)), url('/seminarios/banda-taller-1600.webp');
+  }
+}
+
+.seminarios-page .sem-bloque--banda .sem-antetitulo {
+  color: var(--sem-crema);
+}
+
+.seminarios-page .sem-banda-texto {
+  font-family: var(--sem-serif);
+  font-size: var(--sem-fs-seccion);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.seminarios-page .sem-banda-detalle {
+  margin-top: 12px;
+  font-family: var(--sem-serif);
+  font-style: italic;
+  font-size: var(--sem-fs-bajada);
 }
 
 /* ---------- Estados (cargando / error / no disponible) ---------- */

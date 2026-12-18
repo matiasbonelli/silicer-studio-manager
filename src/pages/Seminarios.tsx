@@ -14,6 +14,12 @@ import {
   type SeminarioPublico,
 } from '@/lib/seminarios';
 
+const ESTILOS = ['Condorhuasi', 'Candelaria', 'Ciénaga', 'Aguada', 'Santa María'];
+
+// Propuesta visual "completa" (franja que se desplaza + banda con foto). Solo en desarrollo,
+// con ?completa en la dirección, para compararla con la versión actual.
+const versionCompleta = () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('completa');
+
 const MOMENTOS = [
   { titulo: 'Bienvenida, brindis y tapeo' },
   {
@@ -128,9 +134,10 @@ export default function Seminarios() {
 
   const s = estado.seminario;
   const completo = s.lugares_disponibles <= 0;
+  const completa = versionCompleta();
 
   return (
-    <main className="seminarios-page">
+    <main className={completa ? 'seminarios-page sem-completa' : 'seminarios-page'}>
       {/* Solo en desarrollo con ?demo: avisa que nada de lo que se envíe se guarda. */}
       {esModoDemo() && (
         <p className="sem-demo" role="status">
@@ -204,6 +211,21 @@ export default function Seminarios() {
             </p>
           </div>
         </div>
+
+        {completa && (
+          <div className="sem-cinta">
+            <p className="sem-solo-lectores">Los cinco estilos: {ESTILOS.join(', ')}.</p>
+            <div className="sem-cinta-pista" aria-hidden="true">
+              {[0, 1, 2].map(n => (
+                <ul key={n}>
+                  {ESTILOS.map(e => (
+                    <li key={e}>{e}</li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 3. La noche en 4 momentos — crema, con borde curvo y el detalle de la guarda */}
@@ -235,8 +257,21 @@ export default function Seminarios() {
         </div>
       </section>
 
+      {completa && (
+        <section className="sem-bloque sem-bloque--banda" aria-label="Pintura de tu vasija">
+          <div className="sem-container">
+            <p className="sem-antetitulo">Tercer momento</p>
+            <p className="sem-banda-texto">Pintás tu propia vasija</p>
+            <p className="sem-banda-detalle">Ya viene lista para pintar.</p>
+          </div>
+        </section>
+      )}
+
       {/* 4. Quiénes lo dictan — bloque terracota, solo texto */}
-      <section className="sem-bloque sem-bloque--terracota" aria-labelledby="dictan-titulo">
+      <section
+        className={completa ? 'sem-bloque sem-bloque--crema' : 'sem-bloque sem-bloque--terracota'}
+        aria-labelledby="dictan-titulo"
+      >
         <div className="sem-container">
           <h2 id="dictan-titulo" className="sem-h2">
             Quiénes lo dictan
