@@ -145,13 +145,11 @@
   background: var(--sem-terracota);
 }
 
-/* Cada sección ocupa la altura de la pantalla (hasta un tope) y su contenido queda
-   centrado, tanto de lado a lado como de arriba a abajo. */
+/* Secciones compactas: el contenido va centrado y el aire entre secciones es chico. */
 .sem-seccion {
   display: flex;
   align-items: center;
-  min-height: min(100svh, 820px);
-  padding-block: clamp(56px, 9vw, 112px);
+  padding-block: clamp(36px, 5vw, 64px);
   text-align: center;
 }
 
@@ -192,8 +190,8 @@
 .sem-portada {
   display: flex;
   flex-direction: column;
-  min-height: 100svh;
-  padding-block: 28px clamp(40px, 6vw, 72px);
+  min-height: min(100svh, 780px);
+  padding-block: 28px clamp(32px, 4vw, 48px);
 }
 
 .sem-portada > .sem-container {
@@ -431,9 +429,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(56px, 9vw, 112px);
-  min-height: min(100svh, 820px);
-  padding-block: clamp(56px, 9vw, 112px) 48px;
+  gap: clamp(48px, 7vw, 80px);
+  padding-block: clamp(36px, 5vw, 64px) 40px;
   text-align: center;
 }
 

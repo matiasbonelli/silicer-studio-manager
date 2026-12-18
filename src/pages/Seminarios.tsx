@@ -152,7 +152,7 @@ export default function Seminarios() {
                 href="#inscripcion"
                 onClick={irAlFormulario}
               >
-                Quiero preinscribirme
+                Quiero inscribirme
               </a>
               <p className="sem-cupo-aviso sem-aparece" style={{ ['--sem-delay' as string]: '0.3s' }}>
                 {completo
