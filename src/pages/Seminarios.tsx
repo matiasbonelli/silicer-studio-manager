@@ -265,7 +265,7 @@ export default function Seminarios() {
               <dt>Precio</dt>
               <dd>
                 {pesos(s.precio)} por persona
-                <small>Reservás tu lugar con una seña de {pesos(s.sena)} por persona.</small>
+                <small>Reservás tu lugar con una seña de {pesos(s.sena)}.</small>
               </dd>
             </div>
           </dl>

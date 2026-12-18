@@ -11,7 +11,6 @@ type Campos = {
   firstName: string;
   lastName: string;
   phone: string;
-  lugares: string;
   tieneRestricciones: boolean;
   restricciones: string;
   aceptaContacto: boolean;
@@ -21,13 +20,12 @@ const INICIAL: Campos = {
   firstName: '',
   lastName: '',
   phone: '',
-  lugares: '1',
   tieneRestricciones: false,
   restricciones: '',
   aceptaContacto: false,
 };
 
-function crearSchema(disponibles: number) {
+function crearSchema() {
   return z
     .object({
       firstName: z.string().trim().min(1, 'Contanos tu nombre').max(100, 'Es muy largo'),
@@ -36,11 +34,6 @@ function crearSchema(disponibles: number) {
         .string()
         .trim()
         .refine(v => digitos(v).length >= 8 && digitos(v).length <= 15, 'Ingresá un WhatsApp válido, con código de área'),
-      lugares: z
-        .number({ invalid_type_error: 'Elegí cuántos lugares' })
-        .int()
-        .min(1, 'Elegí cuántos lugares')
-        .max(Math.max(disponibles, 1), `Quedan ${disponibles} lugares`),
       tieneRestricciones: z.boolean(),
       restricciones: z.string().trim().max(500, 'Máximo 500 caracteres'),
       aceptaContacto: z.boolean().refine(v => v, 'Necesitamos tu permiso para escribirte por WhatsApp'),
@@ -67,16 +60,14 @@ export default function SeminarioForm({ seminario }: Props) {
   const [errorServidor, setErrorServidor] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [website, setWebsite] = useState(''); // campo trampa
-  const [exito, setExito] = useState<{ lugares: number } | null>(null);
+  const [exito, setExito] = useState(false);
   const [avisoLector, setAvisoLector] = useState('');
 
   const colapsoRef = useRef<HTMLDivElement>(null);
   const refs = useRef<Partial<Record<keyof Campos, HTMLElement | null>>>({});
 
+  // Una inscripción es un lugar: el valor y la seña son los del seminario.
   const disponibles = seminario.lugares_disponibles;
-  const lugares = Number(campos.lugares) || 0;
-  const total = seminario.precio * lugares;
-  const sena = seminario.sena * lugares;
 
   // El campo de alergias queda fuera del alcance del teclado y del lector de pantalla
   // mientras está cerrado (inert), y se anuncia cuando se abre.
@@ -102,7 +93,7 @@ export default function SeminarioForm({ seminario }: Props) {
     if (enviando) return;
     setErrorServidor(null);
 
-    const parsed = crearSchema(disponibles).safeParse({ ...campos, lugares });
+    const parsed = crearSchema().safeParse(campos);
     if (!parsed.success) {
       const nuevos: Errores = {};
       for (const issue of parsed.error.issues) {
@@ -111,7 +102,7 @@ export default function SeminarioForm({ seminario }: Props) {
       }
       setErrores(nuevos);
       // Lleva el foco al primer campo con error, en el orden en que aparecen.
-      const orden: (keyof Campos)[] = ['firstName', 'lastName', 'phone', 'lugares', 'restricciones', 'aceptaContacto'];
+      const orden: (keyof Campos)[] = ['firstName', 'lastName', 'phone', 'restricciones', 'aceptaContacto'];
       const primero = orden.find(c => nuevos[c]);
       if (primero) refs.current[primero]?.focus();
       return;
@@ -123,7 +114,6 @@ export default function SeminarioForm({ seminario }: Props) {
       firstName: campos.firstName.trim(),
       lastName: campos.lastName.trim(),
       phone: campos.phone.trim(),
-      lugares,
       tieneRestricciones: campos.tieneRestricciones,
       restricciones: campos.restricciones.trim(),
       aceptaContacto: campos.aceptaContacto,
@@ -138,7 +128,7 @@ export default function SeminarioForm({ seminario }: Props) {
     }
 
     pedirWhatsApp(resultado.inscripcionId);
-    setExito({ lugares });
+    setExito(true);
   };
 
   // ---- Cupo completo ----
@@ -170,8 +160,7 @@ export default function SeminarioForm({ seminario }: Props) {
           abonarla.
         </p>
         <p className="sem-form-resumen">
-          {exito.lugares} {exito.lugares === 1 ? 'lugar' : 'lugares'} · Total {pesos(seminario.precio * exito.lugares)} · Seña{' '}
-          {pesos(seminario.sena * exito.lugares)}
+          Valor {pesos(seminario.precio)} · Seña para reservar {pesos(seminario.sena)}
         </p>
       </div>
     );
@@ -242,27 +231,9 @@ export default function SeminarioForm({ seminario }: Props) {
         {error('phone')}
       </div>
 
-      <div className="sem-campo">
-        <label htmlFor={id('lugares')}>Cantidad de lugares</label>
-        <select
-          id={id('lugares')}
-          ref={el => (refs.current.lugares = el)}
-          value={campos.lugares}
-          onChange={e => cambiar('lugares', e.target.value)}
-          aria-invalid={!!errores.lugares}
-          aria-describedby={describe('lugares', id('totales'))}
-        >
-          {Array.from({ length: disponibles }, (_, i) => i + 1).map(n => (
-            <option key={n} value={n}>
-              {n}
-            </option>
-          ))}
-        </select>
-        <p className="sem-totales" id={id('totales')} aria-live="polite">
-          Total <strong>{pesos(total)}</strong> · Seña para reservar <strong>{pesos(sena)}</strong>
-        </p>
-        {error('lugares')}
-      </div>
+      <p className="sem-totales">
+        Valor <strong>{pesos(seminario.precio)}</strong> · Seña para reservar <strong>{pesos(seminario.sena)}</strong>
+      </p>
 
       <div className="sem-campo sem-campo-check">
         <input

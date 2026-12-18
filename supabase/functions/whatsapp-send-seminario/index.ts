@@ -55,7 +55,7 @@ serve(async (req) => {
 
     const { data: insc, error: fetchError } = await supabase
       .from('seminario_inscripciones')
-      .select('id, first_name, last_name, phone, lugares, precio_total, sena_total, status, whatsapp_status, created_at, seminario:seminarios(nombre, starts_at, ends_at)')
+      .select('id, first_name, last_name, phone, precio_total, sena_total, status, whatsapp_status, created_at, seminario:seminarios(nombre, starts_at, ends_at)')
       .eq('id', inscripcionId)
       .maybeSingle()
 
@@ -101,8 +101,7 @@ serve(async (req) => {
           seminario: sem.nombre,
           fecha: fechaCorta(sem.starts_at),
           horario: `${hora(sem.starts_at)} a ${hora(sem.ends_at)}`,
-          lugares: String(insc.lugares),
-          total: pesos(Number(insc.precio_total)),
+          valor: pesos(Number(insc.precio_total)),
           sena: pesos(Number(insc.sena_total)),
         },
         related_entity_type: 'seminario_inscripcion',

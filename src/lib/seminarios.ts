@@ -56,7 +56,6 @@ export interface InscripcionInput {
   firstName: string;
   lastName: string;
   phone: string;
-  lugares: number;
   tieneRestricciones: boolean;
   restricciones: string;
   aceptaContacto: boolean;
@@ -66,8 +65,8 @@ export interface InscripcionInput {
 
 export type InscripcionResultado = { ok: true; inscripcionId: string } | { ok: false; message: string };
 
-/** Guarda la inscripción. El servidor vuelve a validar todo (cupo, precio, seña) y calcula
- * los montos con los datos de la base: lo que muestra el formulario es solo informativo. */
+/** Guarda la inscripción (cada una es un lugar). El servidor vuelve a validar todo (cupo,
+ * precio, seña) y toma los montos de la base: lo que muestra el formulario es informativo. */
 export async function enviarInscripcion(slug: string, input: InscripcionInput): Promise<InscripcionResultado> {
   // En modo demo (solo desarrollo) no se escribe nada en la base: se simula el envío.
   if (esModoDemo()) {
@@ -81,7 +80,6 @@ export async function enviarInscripcion(slug: string, input: InscripcionInput): 
     p_first_name: input.firstName,
     p_last_name: input.lastName,
     p_phone: input.phone,
-    p_lugares: input.lugares,
     p_tiene_restricciones: input.tieneRestricciones,
     p_restricciones: input.tieneRestricciones ? input.restricciones : null,
     p_acepta_contacto: input.aceptaContacto,

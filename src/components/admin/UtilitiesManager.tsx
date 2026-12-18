@@ -1,7 +1,8 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MessageCircle, History } from 'lucide-react';
+import { MessageCircle, History, GraduationCap } from 'lucide-react';
 import WhatsAppGroupVerifier from './WhatsAppGroupVerifier';
 import DeletionHistory from './DeletionHistory';
+import SeminariosManager from './SeminariosManager';
 
 export default function UtilitiesManager() {
   return (
@@ -22,6 +23,10 @@ export default function UtilitiesManager() {
             <History className="w-4 h-4 shrink-0" />
             Historial de cambios
           </TabsTrigger>
+          <TabsTrigger value="seminarios" className="flex items-center gap-1.5">
+            <GraduationCap className="w-4 h-4 shrink-0" />
+            Seminarios
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="whatsapp">
@@ -30,6 +35,10 @@ export default function UtilitiesManager() {
 
         <TabsContent value="history">
           <DeletionHistory />
+        </TabsContent>
+
+        <TabsContent value="seminarios">
+          <SeminariosManager />
         </TabsContent>
       </Tabs>
     </div>

@@ -166,15 +166,14 @@ export const META_TEMPLATES: Record<string, MetaTemplateDef> = {
     metaTemplateName: 'seminario_inscripcion_recibida',
     metaTemplateLang: 'es_AR',
     category: 'UTILITY',
-    paramOrder: ['nombre', 'seminario', 'fecha', 'horario', 'lugares', 'total', 'sena'],
+    paramOrder: ['nombre', 'seminario', 'fecha', 'horario', 'valor', 'sena'],
     headerImageEnv: 'SEMINARIO_WHATSAPP_HEADER_IMAGE_URL',
     bodyTemplate:
       'Hola {nombre}, recibimos tu inscripción al seminario {seminario} de Silicer.\n\n' +
       'Fecha: {fecha}\n' +
       'Horario: {horario}\n' +
       'Lugar: Amadeo Mozart 169, Río Cuarto\n' +
-      'Cantidad de lugares: {lugares}\n' +
-      'Total: {total}\n' +
+      'Valor: {valor}\n' +
       'Seña para reservar: {sena}\n\n' +
       'Tu lugar queda confirmado cuando registremos la seña. Respondé este mensaje y te pasamos los datos para abonarla.',
   },
