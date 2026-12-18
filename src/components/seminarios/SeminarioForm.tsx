@@ -288,12 +288,17 @@ export default function SeminarioForm({ seminario }: Props) {
 
       {/* Campo trampa: invisible para las personas; los bots suelen completarlo. */}
       <div className="sem-trampa" aria-hidden="true">
-        <label htmlFor={id('website')}>Sitio web</label>
+        {/* Nombre y etiqueta pensados para que el autocompletado del navegador NO lo llene
+            (si lo llenara, la inscripción se descartaría en silencio). */}
+        <label htmlFor={id('trampa')}>No completar este campo</label>
         <input
-          id={id('website')}
+          id={id('trampa')}
+          name="sem_verificacion_interna"
           type="text"
           tabIndex={-1}
           autoComplete="off"
+          data-lpignore="true"
+          data-form-type="other"
           value={website}
           onChange={e => setWebsite(e.target.value)}
         />

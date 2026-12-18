@@ -4,6 +4,7 @@ import '@/styles/seminarios.css';
 import SeminarioForm from '@/components/seminarios/SeminarioForm';
 import {
   fetchSeminarioPublico,
+  esModoDemo,
   fechaCorta,
   fechaLarga,
   hora,
@@ -129,6 +130,13 @@ export default function Seminarios() {
 
   return (
     <main className="seminarios-page">
+      {/* Solo en desarrollo con ?demo: avisa que nada de lo que se envíe se guarda. */}
+      {esModoDemo() && (
+        <p className="sem-demo" role="status">
+          Modo demo: los datos son de ejemplo y las inscripciones NO se guardan.
+        </p>
+      )}
+
       {/* 1. Portada */}
       <header className="sem-portada">
         <div className="sem-container">

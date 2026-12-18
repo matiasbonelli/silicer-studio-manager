@@ -23,7 +23,7 @@ const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args?: Record
 /** Solo en desarrollo (`npm run dev`): con ?demo=1 en la URL la página usa un seminario de
  * ejemplo y no escribe nada en la base. En producción es siempre false y el build lo descarta. */
 const demoParam = () => (import.meta.env.DEV ? new URLSearchParams(window.location.search).get('demo') : null);
-const esModoDemo = () => demoParam() !== null;
+export const esModoDemo = () => demoParam() !== null;
 // Variantes para probar los estados: ?demo=completo (sin lugares) y ?demo=error (el envío falla).
 
 /** Sin slug devuelve el próximo seminario activo con fecha futura (lo usa la barra de la
