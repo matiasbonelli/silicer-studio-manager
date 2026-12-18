@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import '@/styles/seminarios.css';
+import SeminarioForm from '@/components/seminarios/SeminarioForm';
 import {
   fetchSeminarioPublico,
   fechaCorta,
@@ -282,11 +283,7 @@ export default function Seminarios() {
             <h2 id="inscripcion-titulo" className="sem-h2 sem-form-titulo">
               Reservá tu lugar
             </h2>
-            <p className="sem-form-aviso">
-              {completo
-                ? 'Cupo completo. Escribinos por WhatsApp y te avisamos si se libera un lugar.'
-                : 'El formulario de inscripción se habilita muy pronto.'}
-            </p>
+            <SeminarioForm seminario={s} />
           </div>
         </section>
 

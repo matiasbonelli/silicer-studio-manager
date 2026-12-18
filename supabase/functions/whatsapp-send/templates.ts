@@ -14,6 +14,10 @@ export interface MetaTemplateDef {
   category: 'UTILITY' | 'MARKETING' | 'AUTHENTICATION';
   paramOrder: string[];
   bodyTemplate: string;
+  /** Solo para plantillas aprobadas en Meta con una imagen en el encabezado: nombre de la
+   * variable de entorno (secret de Supabase) que tiene la URL pública de esa imagen. Si la
+   * plantilla no tiene encabezado, no se define y el envío es el de siempre. */
+  headerImageEnv?: string;
 }
 
 export const META_TEMPLATES: Record<string, MetaTemplateDef> = {
@@ -154,6 +158,25 @@ export const META_TEMPLATES: Record<string, MetaTemplateDef> = {
       '🙏 Por favor, en cuanto hagas la transferencia, enviame el comprobante por acá indicando tu nombre y el de tu hijo/a para confirmar la vacante.\n\n' +
       '📍 Te esperamos en Amadeo Mozart 169, Banda Norte.\n\n' +
       '¡Cualquier duda decime! Estamos con muchas ganas de empezar. 🏺🧉',
+  },
+  // Seminarios (ver supabase/functions/whatsapp-send-seminario). El encabezado es una imagen
+  // con información extra (menú, estilos cerámicos, etc.), no el flyer del seminario.
+  // A propósito no está en src/lib/messageTemplates.ts: no es un mensaje editable desde Admin.
+  msg_seminario_inscripcion_recibida: {
+    metaTemplateName: 'seminario_inscripcion_recibida',
+    metaTemplateLang: 'es_AR',
+    category: 'UTILITY',
+    paramOrder: ['nombre', 'seminario', 'fecha', 'horario', 'lugares', 'total', 'sena'],
+    headerImageEnv: 'SEMINARIO_WHATSAPP_HEADER_IMAGE_URL',
+    bodyTemplate:
+      'Hola {nombre}, recibimos tu inscripción al seminario {seminario} de Silicer.\n\n' +
+      'Fecha: {fecha}\n' +
+      'Horario: {horario}\n' +
+      'Lugar: Amadeo Mozart 169, Río Cuarto\n' +
+      'Cantidad de lugares: {lugares}\n' +
+      'Total: {total}\n' +
+      'Seña para reservar: {sena}\n\n' +
+      'Tu lugar queda confirmado cuando registremos la seña. Respondé este mensaje y te pasamos los datos para abonarla.',
   },
 };
 

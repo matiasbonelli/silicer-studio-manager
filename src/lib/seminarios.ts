@@ -20,13 +20,19 @@ export interface SeminarioPublico {
 type RpcResult = Promise<{ data: unknown; error: { message: string } | null }>;
 const rpc = supabase.rpc.bind(supabase) as unknown as (fn: string, args?: Record<string, unknown>) => RpcResult;
 
+/** Solo en desarrollo (`npm run dev`): con ?demo=1 en la URL la página usa un seminario de
+ * ejemplo y no escribe nada en la base. En producción es siempre false y el build lo descarta. */
+const demoParam = () => (import.meta.env.DEV ? new URLSearchParams(window.location.search).get('demo') : null);
+const esModoDemo = () => demoParam() !== null;
+// Variantes para probar los estados: ?demo=completo (sin lugares) y ?demo=error (el envío falla).
+
 /** Sin slug devuelve el próximo seminario activo con fecha futura (lo usa la barra de la
  * landing). Con slug, ese seminario si está activo. Devuelve null si no hay ninguno. */
 export async function fetchSeminarioPublico(slug?: string): Promise<SeminarioPublico | null> {
   // Solo en desarrollo (`npm run dev`): con ?demo=1 en la URL se muestra un seminario de
   // ejemplo, para poder ver la página aunque el seminario real todavía esté inactivo. En
   // producción este bloque no existe (import.meta.env.DEV es false y el build lo descarta).
-  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')) {
+  if (esModoDemo()) {
     return {
       id: 'demo',
       slug: slug ?? 'ceramica-y-arqueologia',
@@ -37,13 +43,64 @@ export async function fetchSeminarioPublico(slug?: string): Promise<SeminarioPub
       precio: 75000,
       sena: 37500,
       cupo: 10,
-      lugares_disponibles: 10,
+      lugares_disponibles: demoParam() === 'completo' ? 0 : 10,
     };
   }
 
   const { data, error } = await rpc('get_seminario_publico', { p_slug: slug ?? null });
   if (error) throw new Error(error.message);
   return (data as SeminarioPublico | null) ?? null;
+}
+
+export interface InscripcionInput {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  lugares: number;
+  tieneRestricciones: boolean;
+  restricciones: string;
+  aceptaContacto: boolean;
+  /** Campo trampa para bots: las personas lo dejan vacío. */
+  website: string;
+}
+
+export type InscripcionResultado = { ok: true; inscripcionId: string } | { ok: false; message: string };
+
+/** Guarda la inscripción. El servidor vuelve a validar todo (cupo, precio, seña) y calcula
+ * los montos con los datos de la base: lo que muestra el formulario es solo informativo. */
+export async function enviarInscripcion(slug: string, input: InscripcionInput): Promise<InscripcionResultado> {
+  // En modo demo (solo desarrollo) no se escribe nada en la base: se simula el envío.
+  if (esModoDemo()) {
+    await new Promise(r => setTimeout(r, 700));
+    if (demoParam() === 'error') return { ok: false, message: 'Este es un error de prueba. Lo que escribiste sigue acá.' };
+    return { ok: true, inscripcionId: 'demo' };
+  }
+
+  const { data, error } = await rpc('submit_seminario_inscripcion', {
+    p_slug: slug,
+    p_first_name: input.firstName,
+    p_last_name: input.lastName,
+    p_phone: input.phone,
+    p_lugares: input.lugares,
+    p_tiene_restricciones: input.tieneRestricciones,
+    p_restricciones: input.tieneRestricciones ? input.restricciones : null,
+    p_acepta_contacto: input.aceptaContacto,
+    p_website: input.website,
+  });
+  const result = data as { success: boolean; message?: string; inscripcion_id?: string } | null;
+  if (error || !result?.success || !result.inscripcion_id) {
+    return { ok: false, message: result?.message ?? 'No pudimos guardar tu inscripción. Probá de nuevo en un momento.' };
+  }
+  return { ok: true, inscripcionId: result.inscripcion_id };
+}
+
+/** Pide al servidor que mande el WhatsApp de la inscripción. No bloquea ni rompe nada si
+ * falla: la inscripción ya está guardada y el admin ve el estado del envío para reintentar. */
+export function pedirWhatsApp(inscripcionId: string): void {
+  if (esModoDemo()) return;
+  supabase.functions
+    .invoke('whatsapp-send-seminario', { body: { inscripcion_id: inscripcionId } })
+    .catch(() => {});
 }
 
 const TZ = 'America/Argentina/Cordoba';

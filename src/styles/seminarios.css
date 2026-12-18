@@ -41,6 +41,7 @@
   --sem-terracota-os: #8f4a2b;    /* textos chicos en terracota */
   --sem-crema: #f2eadf;
   --sem-crema-claro: #faf6ef;
+  --sem-error: #9b2a1c;
 
   --sem-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --sem-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -440,6 +441,7 @@
   position: absolute;
   inset: auto 0 0 0;
   height: clamp(320px, 55vw, 640px);
+  max-height: 100%;              /* la mancha queda detrás del formulario y el pie, no más arriba */
   z-index: -1;
   background: url('/seminarios/fondo-acuarela.webp') center bottom / cover no-repeat;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 45%);
@@ -474,6 +476,208 @@
 
 .sem-pie a {
   text-underline-offset: 3px;
+}
+
+/* ---------- Formulario de inscripción ----------
+   Va directo sobre el papel: sin tarjeta flotante ni sombras. Etiqueta siempre visible
+   arriba de cada campo; fondo crema claro y borde violeta fino que se engrosa al enfocar. */
+
+.sem-form {
+  display: grid;
+  gap: 22px;
+  width: min(100%, 560px);
+  margin: clamp(28px, 4vw, 44px) auto 0;
+  text-align: left;
+}
+
+.sem-campos-fila {
+  display: grid;
+  gap: 22px;
+}
+
+@media (min-width: 560px) {
+  .sem-campos-fila {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sem-campo label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.sem-campo input[type='text'],
+.sem-campo input[type='tel'],
+.sem-campo select,
+.sem-campo textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--sem-violeta);
+  border-radius: 12px;
+  background-color: var(--sem-crema-claro);
+  color: var(--sem-violeta);
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-texto);
+  font-weight: 400;
+  line-height: 1.4;
+  transition: box-shadow 0.15s ease;
+}
+
+.sem-campo textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.sem-campo select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8' fill='none'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23583a8f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
+/* Al enfocar, el borde violeta se engrosa (1 px → 2 px) sin mover nada. */
+.seminarios-page .sem-campo input:focus,
+.seminarios-page .sem-campo select:focus,
+.seminarios-page .sem-campo textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--sem-violeta);
+}
+
+.sem-campo [aria-invalid='true'] {
+  border-color: var(--sem-error);
+  box-shadow: 0 0 0 1px var(--sem-error);
+}
+
+.seminarios-page .sem-ayuda {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.seminarios-page .sem-totales {
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.sem-totales strong {
+  font-weight: 600;
+}
+
+/* Los errores se dicen con texto (y color), nunca solo con color. */
+.seminarios-page .sem-error {
+  margin-top: 6px;
+  color: var(--sem-error);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.seminarios-page .sem-error-servidor {
+  margin-top: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--sem-error);
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.sem-campo-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sem-campo-check input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--sem-violeta);
+  cursor: pointer;
+}
+
+.sem-campo-check label {
+  margin: 0;
+  font-size: var(--sem-fs-texto);
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+/* Campo de alergias: se abre justo debajo del check, con una transición suave. */
+.sem-colapso {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -22px;            /* compensa el gap del form mientras está cerrado */
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows 0.3s ease, opacity 0.25s ease, margin-top 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.sem-colapso[data-abierto='true'] {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.sem-colapso-interior {
+  min-height: 0;
+  overflow: hidden;
+  padding: 2px;                 /* deja ver el borde engrosado al enfocar */
+  margin: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sem-colapso,
+  .sem-colapso[data-abierto='true'] {
+    transition: none;
+  }
+}
+
+.sem-trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.sem-form-boton {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.sem-form-boton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sem-form-estado {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 520px);
+  margin: clamp(24px, 4vw, 40px) auto 0;
+}
+
+.seminarios-page .sem-form-estado-titulo {
+  font-family: var(--sem-serif);
+  font-size: var(--sem-fs-dato);
+  line-height: 1.15;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.seminarios-page .sem-form-resumen {
+  font-size: 15px;
+  font-weight: 500;
 }
 
 /* ---------- Estados (cargando / error / no disponible) ---------- */
