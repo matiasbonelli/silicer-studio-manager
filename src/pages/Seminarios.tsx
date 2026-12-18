@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import '@/styles/seminarios.css';
 import SeminarioForm from '@/components/seminarios/SeminarioForm';
+import BocetoVasija from '@/components/seminarios/BocetoVasija';
 import {
   fetchSeminarioPublico,
   esModoDemo,
@@ -170,40 +171,52 @@ export default function Seminarios() {
               </p>
             </div>
 
-            <div className="sem-arco sem-aparece" style={{ ['--sem-delay' as string]: '0.2s' }}>
-              <img
-                src="/seminarios/vasija-864.webp"
-                srcSet="/seminarios/vasija-480.webp 480w, /seminarios/vasija-864.webp 864w"
-                sizes="(min-width: 900px) 460px, min(100vw - 48px, 440px)"
-                width={864}
-                height={1037}
-                alt="Vasija de cerámica con una guarda pintada en rojo y negro, sobre una mesa de taller"
-                // React 18 solo reconoce el atributo en minúsculas
-                {...({ fetchpriority: 'high' } as Record<string, string>)}
-              />
+            <div className="sem-arco-wrap sem-aparece" style={{ ['--sem-delay' as string]: '0.2s' }}>
+              <span className="sem-circulo" aria-hidden="true" />
+              <div className="sem-arco">
+                <img
+                  src="/seminarios/vasija-864.webp"
+                  srcSet="/seminarios/vasija-480.webp 480w, /seminarios/vasija-864.webp 864w"
+                  sizes="(min-width: 900px) 460px, min(100vw - 48px, 440px)"
+                  width={864}
+                  height={1037}
+                  alt="Vasija de cerámica con una guarda pintada en rojo y negro, sobre una mesa de taller"
+                  // React 18 solo reconoce el atributo en minúsculas
+                  {...({ fetchpriority: 'high' } as Record<string, string>)}
+                />
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* 2. La propuesta */}
-      <section className="sem-seccion" aria-labelledby="propuesta-titulo">
-        <div className="sem-container">
-          <h2 id="propuesta-titulo" className="sem-antetitulo">
-            La propuesta
-          </h2>
-          <p className="sem-propuesta-texto">
-            Una noche para conocer cinco estilos de la cerámica prehispánica del Noroeste argentino, pintar tu propia
-            vasija inspirada en uno de ellos y cerrar con una cena andina. No hace falta experiencia previa.
-          </p>
+      {/* 2. La propuesta — bloque violeta, con el boceto de la vasija */}
+      <section className="sem-bloque sem-bloque--violeta" aria-labelledby="propuesta-titulo">
+        <div className="sem-container sem-propuesta">
+          <BocetoVasija className="sem-boceto" />
+          <div className="sem-propuesta-cuerpo">
+            <h2 id="propuesta-titulo" className="sem-antetitulo">
+              La propuesta
+            </h2>
+            <p className="sem-propuesta-texto">
+              Una noche para conocer cinco estilos de la cerámica prehispánica del Noroeste argentino, pintar tu propia
+              vasija inspirada en uno de ellos y cerrar con una cena andina. No hace falta experiencia previa.
+            </p>
+          </div>
         </div>
       </section>
 
-      <div className="sem-separador" aria-hidden="true" />
-
-      {/* 3. La noche en 4 momentos */}
-      <section className="sem-seccion" aria-labelledby="momentos-titulo">
+      {/* 3. La noche en 4 momentos — crema, con borde curvo y el detalle de la guarda */}
+      <section className="sem-bloque sem-bloque--crema" aria-labelledby="momentos-titulo">
         <div className="sem-container">
+          <img
+            className="sem-detalle"
+            src="/seminarios/vasija-detalle.webp"
+            width={520}
+            height={520}
+            loading="lazy"
+            alt="Detalle de la guarda pintada de una vasija: triángulos escalonados y espirales en rojo y negro"
+          />
           <p className="sem-antetitulo">{s.nombre}</p>
           <h2 id="momentos-titulo" className="sem-h2">
             Una noche en
@@ -222,12 +235,10 @@ export default function Seminarios() {
         </div>
       </section>
 
-      <div className="sem-separador" aria-hidden="true" />
-
-      {/* 4. Quiénes lo dictan */}
-      <section className="sem-seccion" aria-labelledby="dictan-titulo">
+      {/* 4. Quiénes lo dictan — bloque terracota, solo texto */}
+      <section className="sem-bloque sem-bloque--terracota" aria-labelledby="dictan-titulo">
         <div className="sem-container">
-          <h2 id="dictan-titulo" className="sem-antetitulo">
+          <h2 id="dictan-titulo" className="sem-h2">
             Quiénes lo dictan
           </h2>
           <div className="sem-personas">
@@ -245,46 +256,46 @@ export default function Seminarios() {
         </div>
       </section>
 
-      <div className="sem-separador" aria-hidden="true" />
-
-      {/* 5. Info práctica */}
-      <section className="sem-seccion" aria-labelledby="info-titulo">
+      {/* 5. Info práctica — foto en duotono violeta con una tarjeta crema encima */}
+      <section className="sem-bloque sem-bloque--foto" aria-labelledby="info-titulo">
         <div className="sem-container">
-          <h2 id="info-titulo" className="sem-antetitulo">
-            Info práctica
-          </h2>
-          <dl className="sem-info">
-            <div>
-              <dt>Fecha</dt>
-              <dd>{fechaLarga(s.starts_at)}</dd>
-            </div>
-            <div>
-              <dt>Horario</dt>
-              <dd>{horario(s.starts_at, s.ends_at)} h</dd>
-            </div>
-            <div>
-              <dt>Lugar</dt>
-              <dd>
-                Silicer
-                <small>Amadeo Mozart 169, Río Cuarto, Córdoba</small>
-              </dd>
-            </div>
-            <div>
-              <dt>Precio</dt>
-              <dd>
-                {pesos(s.precio)} por persona
-                <small>Reservás tu lugar con una seña de {pesos(s.sena)}.</small>
-              </dd>
-            </div>
-          </dl>
-          <p className="sem-retiro sem-lectura">
-            Tu vasija pasa por el horno y la retirás unas 2 semanas después. Te avisamos por WhatsApp.
-          </p>
+          <div className="sem-tarjeta">
+            <h2 id="info-titulo" className="sem-antetitulo">
+              Info práctica
+            </h2>
+            <dl className="sem-info">
+              <div>
+                <dt>Fecha</dt>
+                <dd>{fechaLarga(s.starts_at)}</dd>
+              </div>
+              <div>
+                <dt>Horario</dt>
+                <dd>{horario(s.starts_at, s.ends_at)} h</dd>
+              </div>
+              <div>
+                <dt>Lugar</dt>
+                <dd>
+                  Silicer
+                  <small>Amadeo Mozart 169, Río Cuarto, Córdoba</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Precio</dt>
+                <dd>
+                  {pesos(s.precio)} por persona
+                  <small>Reservás tu lugar con una seña de {pesos(s.sena)}.</small>
+                </dd>
+              </div>
+            </dl>
+            <p className="sem-retiro sem-lectura">
+              Tu vasija pasa por el horno y la retirás unas 2 semanas después. Te avisamos por WhatsApp.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* 6. Inscripción (el formulario se suma en la etapa 3) + pie, sobre la acuarela */}
-      <div className="sem-final">
+      {/* 6. Inscripción + pie — crema con borde curvo y la acuarela rosada */}
+      <div className="sem-bloque sem-bloque--crema sem-final">
         <section id="inscripcion" ref={inscripcionRef} tabIndex={-1} aria-labelledby="inscripcion-titulo">
           <div className="sem-container">
             <p className="sem-antetitulo">Inscripción</p>

@@ -139,23 +139,75 @@
   letter-spacing: -0.02em;
 }
 
-.sem-separador {
-  width: 120px;
-  height: 2px;
-  margin: 0 auto;
-  background: var(--sem-terracota);
+/* ---------- Bloques de color ----------
+   Cada sección es un bloque de un color distinto, con el borde de arriba curvo (como el
+   arco de la portada). Cada bloque sube por encima del anterior la altura de la curva,
+   así los colores se encastran sin cortes rectos. */
+
+.seminarios-page {
+  --sem-curva: clamp(36px, 6vw, 84px);
 }
 
-/* Secciones compactas: el contenido va centrado y el aire entre secciones es chico. */
-.sem-seccion {
-  display: flex;
-  align-items: center;
-  padding-block: clamp(36px, 5vw, 64px);
+.sem-bloque {
+  position: relative;
+  margin-top: calc(-1 * var(--sem-curva));
+  padding: calc(var(--sem-curva) + clamp(40px, 6vw, 72px)) 0 calc(var(--sem-curva) + clamp(32px, 5vw, 56px));
+  border-radius: 50% 50% 0 0 / var(--sem-curva) var(--sem-curva) 0 0;
   text-align: center;
 }
 
-.sem-seccion > .sem-container > .sem-antetitulo {
+.sem-bloque .sem-antetitulo {
   margin-bottom: 20px;
+}
+
+/* Crema: el papel de la página */
+.sem-bloque--crema {
+  background-color: var(--sem-crema);
+  background-image: url('/seminarios/fondo-papel.webp');
+  background-size: 756px 700px;
+  color: var(--sem-violeta);
+}
+
+/* Violeta y terracota oscuro: el papel se transparenta para que tengan grano, no color plano */
+.sem-bloque--violeta,
+.sem-bloque--terracota {
+  background-image: url('/seminarios/fondo-papel.webp');
+  background-size: 756px 700px;
+  background-blend-mode: multiply;
+  color: var(--sem-crema);
+}
+
+.sem-bloque--violeta {
+  background-color: var(--sem-violeta);
+}
+
+.sem-bloque--terracota {
+  background-color: var(--sem-terracota-os);
+}
+
+/* Dentro de los bloques de color, los títulos y textos van en crema */
+.seminarios-page .sem-bloque--violeta h2,
+.seminarios-page .sem-bloque--violeta h3,
+.seminarios-page .sem-bloque--terracota h2,
+.seminarios-page .sem-bloque--terracota h3,
+.seminarios-page .sem-bloque--violeta .sem-antetitulo,
+.seminarios-page .sem-bloque--terracota .sem-antetitulo {
+  color: var(--sem-crema);
+}
+
+/* Foto en duotono violeta (foto del taller, provisoria) con la tarjeta de info encima */
+.sem-bloque--foto {
+  background-color: var(--sem-violeta);
+  background-image: url('/seminarios/fondo-info-900.webp');
+  background-size: cover;
+  background-position: center;
+  color: var(--sem-violeta);
+}
+
+@media (min-width: 900px) {
+  .sem-bloque--foto {
+    background-image: url('/seminarios/fondo-info-1600.webp');
+  }
 }
 
 .sem-boton {
@@ -192,7 +244,8 @@
   display: flex;
   flex-direction: column;
   min-height: min(100svh, 780px);
-  padding-block: 28px clamp(32px, 4vw, 48px);
+  padding-block: 28px calc(clamp(32px, 4vw, 48px) + var(--sem-curva));
+  overflow-x: clip;             /* el círculo puede asomar sin generar scroll horizontal */
 }
 
 .sem-portada > .sem-container {
@@ -253,11 +306,30 @@
   color: var(--sem-violeta);
 }
 
+/* Arco con un círculo fino de terracota detrás, como el de la referencia */
+.sem-arco-wrap {
+  position: relative;
+  width: min(100%, 440px);
+}
+
+.sem-circulo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 122%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1.5px solid var(--sem-terracota);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
 /* Arco: media circunferencia arriba, esquinas de abajo apenas redondeadas (~20 px).
    Los radios horizontales y verticales se dan por separado para que el arco sea
    un semicírculo exacto en proporción 5:6. */
 .sem-arco {
-  width: min(100%, 440px);
+  position: relative;
+  width: 100%;
   aspect-ratio: 5 / 6;
   overflow: hidden;
   border-radius: 50% 50% 20px 20px / 41.667% 41.667% 20px 20px;
@@ -288,7 +360,7 @@
     gap: 22px;
   }
 
-  .sem-arco {
+  .sem-arco-wrap {
     justify-self: end;
     width: min(100%, 460px);
   }
@@ -296,18 +368,55 @@
 
 /* ---------- La propuesta ---------- */
 
+.sem-propuesta {
+  display: grid;
+  gap: clamp(20px, 4vw, 40px);
+  justify-items: center;
+  align-items: center;
+}
+
+.sem-boceto {
+  width: clamp(150px, 38vw, 240px);
+  height: auto;
+  color: var(--sem-crema);
+  opacity: 0.92;
+}
+
+@media (min-width: 900px) {
+  .sem-propuesta {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .sem-boceto {
+    width: min(100%, 320px);
+  }
+}
+
 .seminarios-page .sem-propuesta-texto {
   font-family: var(--sem-serif);
-  font-size: var(--sem-fs-dato);
-  line-height: 1.25;
+  font-size: var(--sem-fs-bajada);
+  line-height: 1.22;
   font-variation-settings: 'SOFT' 0, 'WONK' 1;
-  max-width: 26em;
+  max-width: 24em;
   margin-inline: auto;
 }
 
 /* ---------- La noche en 4 momentos ---------- */
 
 /* Dos momentos por lado: 1 y 2 arriba, 3 y 4 abajo; cada uno con su número encima. */
+.sem-detalle {
+  --sem-d: clamp(132px, 20vw, 190px);
+  display: block;
+  width: var(--sem-d);
+  height: var(--sem-d);
+  margin: calc(-0.5 * var(--sem-d) - clamp(40px, 6vw, 72px) - var(--sem-curva) * 0.35) auto 28px;
+  border: 6px solid var(--sem-crema);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--sem-crema);
+}
+
 .sem-momentos {
   list-style: none;
   margin: clamp(36px, 6vw, 64px) auto 0 !important;
@@ -373,7 +482,8 @@
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: var(--sem-terracota-os);
+  color: var(--sem-crema);
+  opacity: 0.85;
 }
 
 .sem-persona p:last-child {
@@ -382,6 +492,17 @@
 }
 
 /* ---------- Info práctica ---------- */
+
+.sem-tarjeta {
+  max-width: 780px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 56px) clamp(22px, 5vw, 56px);
+  border-radius: 28px;
+  background-color: var(--sem-crema);
+  background-image: url('/seminarios/fondo-papel.webp');
+  background-size: 756px 700px;
+  color: var(--sem-violeta);
+}
 
 .sem-info {
   display: grid;
@@ -431,7 +552,7 @@
   flex-direction: column;
   justify-content: center;
   gap: clamp(48px, 7vw, 80px);
-  padding-block: clamp(36px, 5vw, 64px) 40px;
+  padding-bottom: 40px;
   text-align: center;
 }
 
