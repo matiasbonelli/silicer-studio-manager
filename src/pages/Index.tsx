@@ -105,6 +105,12 @@ export default function Index() {
   };
 
   const formSectionRef = useRef<HTMLElement>(null);
+
+  // Si cambia la altura del encabezado (por ejemplo cuando aparece el aviso del seminario),
+  // hay que recalcular los puntos de disparo de las animaciones.
+  useEffect(() => {
+    ScrollTrigger.refresh();
+  }, [headerHeight]);
   const smootherRef = useRef<ScrollSmoother | null>(null);
 
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { landingContent } from '@/content/landing';
+import AvisoSeminario from '@/components/landing/AvisoSeminario';
 
 interface HeaderProps {
   onCtaClick: () => void;
@@ -42,10 +43,10 @@ export default function Header({ onCtaClick, onHeightChange }: HeaderProps) {
         left: 0,
         right: 0,
         zIndex: 40,
-        padding: 'var(--landing-space-3) 0 0',
       }}
     >
-      <div className="landing-container">
+      <AvisoSeminario />
+      <div className="landing-container" style={{ paddingTop: 'var(--landing-space-3)' }}>
         <div
           className="landing-header-bar"
           style={{
