@@ -567,17 +567,17 @@
 .sem-icono {
   display: inline-grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  margin-bottom: 12px;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
   border: 1.5px solid var(--sem-violeta);
   border-radius: 50%;
   color: var(--sem-violeta);
 }
 
 .sem-icono svg {
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   stroke-width: 1.5;
 }
 
@@ -614,9 +614,9 @@
 }
 
 .sem-retiro .sem-icono {
-  width: 44px;
-  height: 44px;
-  margin-bottom: 10px;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
 }
 
 .seminarios-page .sem-retiro p {
@@ -652,7 +652,7 @@
 
 .sem-pie .sem-logo {
   margin-inline: auto;
-  width: 150px;
+  width: 100px;
 }
 
 .sem-pie p {

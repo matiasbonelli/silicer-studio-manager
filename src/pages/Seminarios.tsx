@@ -18,12 +18,12 @@ import {
 const ESTILOS = ['Condorhuasi', 'Candelaria', 'Ciénaga', 'Aguada', 'Santa María'];
 
 const MOMENTOS = [
-  { titulo: 'Bienvenida, brindis y tapeo' },
+  { titulo: 'Bienvenida con brindis y tapeo' },
   {
-    titulo: 'Clase sobre cinco estilos cerámicos',
+    titulo: 'Clase sobre estilos cerámicos del Noroeste argentino y proceso de manufactura',
     detalle: 'Condorhuasi, Candelaria, Ciénaga, Aguada y Santa María',
   },
-  { titulo: 'Pintura de tu vasija', detalle: 'Ya viene lista para pintar.' },
+  { titulo: 'Elección y construcción de tu propia pieza cerámica' },
   { titulo: 'Cena con menú andino' },
 ];
 
@@ -83,7 +83,7 @@ export default function Seminarios() {
     document.title = nombre ? `${nombre} · Seminario en Silicer` : 'Seminario · Silicer';
     if (metaDesc) {
       metaDesc.content =
-        'Una noche para conocer cinco estilos de la cerámica prehispánica del Noroeste argentino, pintar tu propia vasija y cerrar con una cena andina. En Silicer, Río Cuarto.';
+        'Una noche para conocer los estilos cerámicos del Noroeste argentino y su proceso de manufactura, elegir y construir tu propia pieza y cerrar con una cena andina. En Silicer, Río Cuarto.';
     }
     return () => {
       document.title = titleAnterior;
@@ -202,8 +202,8 @@ export default function Seminarios() {
               La propuesta
             </h2>
             <p className="sem-propuesta-texto">
-              Una noche para conocer cinco estilos de la cerámica prehispánica del Noroeste argentino, pintar tu propia
-              vasija inspirada en uno de ellos y cerrar con una cena andina. No hace falta experiencia previa.
+              Una noche para conocer los estilos cerámicos del Noroeste argentino y su proceso de manufactura, elegir y
+              construir tu propia pieza y cerrar con una cena andina. No hace falta experiencia previa.
             </p>
           </div>
         </div>
@@ -251,11 +251,11 @@ export default function Seminarios() {
         </div>
       </section>
 
-      <section className="sem-bloque sem-bloque--banda" aria-label="Pintura de tu vasija">
+      <section className="sem-bloque sem-bloque--banda" aria-label="Construcción de tu pieza">
         <div className="sem-container">
           <p className="sem-antetitulo">Tercer momento</p>
-          <p className="sem-banda-texto">Pintás tu propia vasija</p>
-          <p className="sem-banda-detalle">Ya viene lista para pintar.</p>
+          <p className="sem-banda-texto">Elegís y construís tu propia pieza</p>
+          <p className="sem-banda-detalle">No hace falta experiencia previa.</p>
         </div>
       </section>
 
@@ -327,7 +327,7 @@ export default function Seminarios() {
               <span className="sem-icono" aria-hidden="true">
                 <Flame />
               </span>
-              <p>Tu vasija pasa por el horno y la retirás unas 2 semanas después. Te avisamos por WhatsApp.</p>
+              <p>Tu pieza pasa por el horno y la retirás unas 2 semanas después. Te avisamos por WhatsApp.</p>
             </div>
           </div>
         </div>
@@ -346,7 +346,7 @@ export default function Seminarios() {
         </section>
 
         <footer className="sem-pie sem-container">
-          <img className="sem-logo" src="/logo.svg" alt="Silicer" width={150} height={39} />
+          <img className="sem-logo" src="/logo.svg" alt="Silicer" width={110} height={29} />
           <p>
             Amadeo Mozart 169, Río Cuarto, Córdoba ·{' '}
             <Link to="/">silicer.com.ar</Link>
