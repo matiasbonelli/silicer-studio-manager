@@ -36,6 +36,7 @@ import { getChatwootLink } from '@/lib/whatsapp';
 import { formatCurrency } from '@/lib/format';
 import {
   actualizarInscripcion,
+  enviarConfirmacionPago,
   listarInscripciones,
   listarSeminarios,
   reintentarWhatsApp,
@@ -176,6 +177,18 @@ export default function SeminariosManager() {
       return;
     }
     toast({ title: sinPago ? 'Pago quitado' : pagoForm.status === 'deposit' ? 'Seña registrada: lugar confirmado' : 'Pago total registrado' });
+    // Se avisa solo cuando el pago avanza (se registra la seña o se completa el total), no al
+    // corregir un dato de un pago ya registrado.
+    const avanzo = !sinPago && pagoForm.status !== pagoDe.payment_status && pagoDe.payment_status !== 'paid';
+    if (avanzo && seminario) {
+      const envio = await enviarConfirmacionPago(seminario, pagoDe, {
+        tipo: pagoForm.status === 'deposit' ? 'deposit' : 'paid',
+        monto: Number(pagoForm.amount) || 0,
+      });
+      if (!envio.ok) {
+        toast({ title: 'El pago quedó registrado, pero el WhatsApp no salió', description: envio.message, variant: 'destructive' });
+      }
+    }
     setPagoDe(null);
     if (seminarioId) cargarInscripciones(seminarioId);
   };

@@ -1,19 +1,9 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { normalizePhone } from '../_shared/phone.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
-
-// Espejo de normalizePhone en whatsapp-send/index.ts.
-function normalizePhone(phone: string): string {
-  let digits = phone.replace(/\D/g, '')
-  if (!digits.startsWith('54')) {
-    digits = digits.startsWith('9') ? `54${digits}` : `549${digits}`
-  } else if (!digits.startsWith('549')) {
-    digits = `549${digits.slice(2)}`
-  }
-  return `+${digits}`
 }
 
 async function chatwootFetch(baseUrl: string, apiToken: string, path: string, init: RequestInit = {}) {

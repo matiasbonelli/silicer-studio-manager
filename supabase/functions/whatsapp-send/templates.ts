@@ -166,6 +166,23 @@ export const META_TEMPLATES: Record<string, MetaTemplateDef> = {
     bodyTemplate:
       '¡Hola {nombre}! Nos alegra que te hayas inscripto al seminario {seminario}. ✨\n\n📅 {fecha} · {horario} h\n📍 Amadeo Mozart 169, Banda Norte, Río Cuarto\n💰 {valor} por persona\n\nPara reservar tu lugar abonás una seña de {sena} (no tiene devolución). El cupo es limitado. El resto se abona ese día.\n🏦 Alias: silicer\nCVU: 0000003100056515034890\nA nombre de Flavia Carola Del Bel (Mercado Pago)\n💳 Con tarjeta tiene 5% de recargo: avisanos.\n🙏 Mandanos el comprobante por acá para confirmar.\n\n🍷 Tu noche:\n🥂 Sidra y tapeo: brochettes de quesos, aceitunas y más\n🏺 Clase sobre estilos cerámicos del Noroeste argentino y su manufactura\n✋ Elegís y construís tu propia pieza\n🍽️ Cena andina: causa peruana, vino y soda\n🍹 Bebida extra con costo aparte\n\n🔥 Retirás tu pieza horneada unas 2 semanas después.\n\n¡Te esperamos! 🏺',
   },
+  // Se envían desde /admin al registrar el pago de una inscripción a un seminario.
+  msg_seminario_sena_confirmada: {
+    metaTemplateName: 'seminario_sena_confirmada',
+    metaTemplateLang: 'es_AR',
+    category: 'UTILITY',
+    paramOrder: ['nombre', 'monto', 'seminario', 'fecha', 'horario', 'saldo'],
+    bodyTemplate:
+      '¡Hola {nombre}! Registramos tu seña de {monto} para el seminario {seminario} 🎉 Tu lugar ya está confirmado.\n\n📅 {fecha}\n⏰ {horario} h\n📍 Amadeo Mozart 169, Banda Norte, Río Cuarto\n\nEl saldo de {saldo} lo abonás el día del seminario (con tarjeta, 5% de recargo).\n\n¡Te esperamos! 🏺',
+  },
+  msg_seminario_pago_total_confirmado: {
+    metaTemplateName: 'seminario_pago_total_confirmado',
+    metaTemplateLang: 'es_AR',
+    category: 'UTILITY',
+    paramOrder: ['nombre', 'seminario', 'fecha', 'horario'],
+    bodyTemplate:
+      '¡Hola {nombre}! Registramos el pago total del seminario {seminario} 🎉 Tu lugar ya está confirmado.\n\n📅 {fecha}\n⏰ {horario} h\n📍 Amadeo Mozart 169, Banda Norte, Río Cuarto\n\n¡Te esperamos! 🏺',
+  },
 };
 
 export function renderTemplate(template: string, vars: Record<string, string>): string {

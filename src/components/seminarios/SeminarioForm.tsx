@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { z } from 'zod';
-import { enviarInscripcion, pedirWhatsApp, pesos, type SeminarioPublico } from '@/lib/seminarios';
+import ModalListo from '@/components/landing/ModalListo';
+import { enviarInscripcion, pedirWhatsApp, type SeminarioPublico } from '@/lib/seminarios';
 
 // Mismo número que el botón de consultas de la landing.
 const WHATSAPP_ESTUDIO = '5493585737156';
@@ -128,6 +129,7 @@ export default function SeminarioForm({ seminario }: Props) {
     }
 
     pedirWhatsApp(resultado.inscripcionId);
+    setCampos(INICIAL);
     setExito(true);
   };
 
@@ -146,22 +148,6 @@ export default function SeminarioForm({ seminario }: Props) {
         >
           Consultar por WhatsApp
         </a>
-      </div>
-    );
-  }
-
-  // ---- Inscripción guardada ----
-  if (exito) {
-    return (
-      <div className="sem-form-estado" role="status">
-        <p className="sem-form-estado-titulo">Recibimos tu inscripción</p>
-        <p>
-          Tu lugar queda confirmado cuando registremos la seña. Te escribimos por WhatsApp con los datos para
-          abonarla.
-        </p>
-        <p className="sem-form-resumen">
-          Valor {pesos(seminario.precio)} · Seña para reservar {pesos(seminario.sena)}
-        </p>
       </div>
     );
   }
@@ -309,6 +295,13 @@ export default function SeminarioForm({ seminario }: Props) {
           {errorServidor}
         </p>
       )}
+
+      <ModalListo
+        abierto={exito}
+        onCerrar={() => setExito(false)}
+        titulo="¡Listo! Ya recibimos tu inscripción"
+        texto="En breve te vamos a enviar toda la información por WhatsApp para que puedas confirmar tu lugar. ¡Gracias por elegir Silicer!"
+      />
 
       <button type="submit" className="sem-boton sem-form-boton" disabled={enviando}>
         {enviando ? 'Enviando…' : 'Quiero inscribirme'}
