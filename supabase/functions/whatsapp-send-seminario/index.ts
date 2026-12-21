@@ -9,6 +9,9 @@ const corsHeaders = {
 // Van en este orden: primero datos y pago, después la info de la noche.
 const TEMPLATE_KEYS = ['msg_seminario_inscripcion_recibida', 'msg_seminario_inscripcion_info']
 const TZ = 'America/Argentina/Cordoba'
+// Chatwoot entrega en segundo plano: si los dos mensajes salen pegados, el segundo (más
+// corto) puede llegar antes. Esta pausa le da tiempo al primero.
+const PAUSA_ENTRE_MENSAJES_MS = 8000
 
 // Esta función la invoca la web pública (anon) justo después de guardar una inscripción, y
 // el admin para reintentar un envío fallido. Igual que whatsapp-send-enrollment-confirmation,
@@ -103,6 +106,9 @@ serve(async (req) => {
 
     for (const templateKey of TEMPLATE_KEYS) {
       if (yaEnviados.has(templateKey)) continue
+      if (templateKey !== TEMPLATE_KEYS[0] && !yaEnviados.has(TEMPLATE_KEYS[0])) {
+        await new Promise((r) => setTimeout(r, PAUSA_ENTRE_MENSAJES_MS))
+      }
       const sendRes = await supabase.functions.invoke('whatsapp-send', {
         body: {
           phone: insc.phone,
