@@ -242,13 +242,13 @@
 
 /* Foto en duotono violeta (foto del taller, provisoria) con la tarjeta de info encima */
 .sem-bloque--foto {
-  --sem-fondo: url('/seminarios/fondo-info-900.webp') center / cover, var(--sem-violeta);
+  --sem-fondo: url('/seminarios/fondo-info-1400.webp') center / cover, var(--sem-violeta);
   color: var(--sem-violeta);
 }
 
 @media (min-width: 900px) {
   .sem-bloque--foto {
-    --sem-fondo: url('/seminarios/fondo-info-1600.webp') center / cover, var(--sem-violeta);
+    --sem-fondo: url('/seminarios/fondo-info-2400.webp') center / cover, var(--sem-violeta);
   }
 }
 
@@ -949,14 +949,14 @@
   justify-content: center;
   min-height: clamp(300px, 42vw, 460px);
   --sem-fondo: linear-gradient(rgba(70, 34, 18, 0.28), rgba(70, 34, 18, 0.28)),
-    url('/seminarios/banda-taller-900.webp') center / cover, var(--sem-terracota-os);
+    url('/seminarios/banda-taller-1400.webp') center / cover, var(--sem-terracota-os);
   color: var(--sem-crema);
 }
 
 @media (min-width: 900px) {
   .sem-bloque--banda {
     --sem-fondo: linear-gradient(rgba(70, 34, 18, 0.28), rgba(70, 34, 18, 0.28)),
-      url('/seminarios/banda-taller-1600.webp') center / cover, var(--sem-terracota-os);
+      url('/seminarios/banda-taller-2400.webp') center / cover, var(--sem-terracota-os);
   }
 }
 
