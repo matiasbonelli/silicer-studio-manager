@@ -6,7 +6,8 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-const TEMPLATE_KEY = 'msg_seminario_inscripcion_recibida'
+// Van en este orden: primero datos y pago (con imagen), después la info de la noche.
+const TEMPLATE_KEYS = ['msg_seminario_inscripcion_recibida', 'msg_seminario_inscripcion_info']
 const TZ = 'America/Argentina/Cordoba'
 
 // Esta función la invoca la web pública (anon) justo después de guardar una inscripción, y
@@ -91,26 +92,38 @@ serve(async (req) => {
 
     const sem = insc.seminario as { nombre: string; starts_at: string; ends_at: string }
 
-    const sendRes = await supabase.functions.invoke('whatsapp-send', {
-      body: {
-        phone: insc.phone,
-        template_key: TEMPLATE_KEY,
-        contact_name: [insc.first_name, insc.last_name].filter(Boolean).join(' '),
-        variables: {
-          nombre: insc.first_name,
-          seminario: sem.nombre,
-          fecha: fechaCorta(sem.starts_at),
-          horario: `${hora(sem.starts_at)} a ${hora(sem.ends_at)}`,
-          valor: pesos(Number(insc.precio_total)),
-          sena: pesos(Number(insc.sena_total)),
-        },
-        related_entity_type: 'seminario_inscripcion',
-        related_entity_id: insc.id,
-      },
-    })
+    // Si un intento anterior mandó el primer mensaje y falló el segundo, el reintento
+    // no repite el que ya salió.
+    const { data: enviados } = await supabase
+      .from('whatsapp_message_log')
+      .select('template_key')
+      .eq('related_entity_id', insc.id)
+      .eq('status', 'sent')
+    const yaEnviados = new Set((enviados ?? []).map((e) => e.template_key))
 
-    if (sendRes.error || sendRes.data?.success === false) {
-      throw new Error(sendRes.data?.error ?? sendRes.error?.message ?? 'No se pudo enviar el WhatsApp')
+    for (const templateKey of TEMPLATE_KEYS) {
+      if (yaEnviados.has(templateKey)) continue
+      const sendRes = await supabase.functions.invoke('whatsapp-send', {
+        body: {
+          phone: insc.phone,
+          template_key: templateKey,
+          contact_name: [insc.first_name, insc.last_name].filter(Boolean).join(' '),
+          variables: {
+            nombre: insc.first_name,
+            seminario: sem.nombre,
+            fecha: fechaCorta(sem.starts_at),
+            horario: `${hora(sem.starts_at)} a ${hora(sem.ends_at)}`,
+            valor: pesos(Number(insc.precio_total)),
+            sena: pesos(Number(insc.sena_total)),
+          },
+          related_entity_type: 'seminario_inscripcion',
+          related_entity_id: insc.id,
+        },
+      })
+
+      if (sendRes.error || sendRes.data?.success === false) {
+        throw new Error(sendRes.data?.error ?? sendRes.error?.message ?? 'No se pudo enviar el WhatsApp')
+      }
     }
 
     await supabase

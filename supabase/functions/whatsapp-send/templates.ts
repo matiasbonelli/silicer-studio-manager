@@ -165,17 +165,20 @@ export const META_TEMPLATES: Record<string, MetaTemplateDef> = {
   msg_seminario_inscripcion_recibida: {
     metaTemplateName: 'seminario_inscripcion_recibida',
     metaTemplateLang: 'es_AR',
-    category: 'UTILITY',
+    // Lleva datos de pago: Meta clasifica así a las de preinscripción (ver arriba).
+    category: 'MARKETING',
     paramOrder: ['nombre', 'seminario', 'fecha', 'horario', 'valor', 'sena'],
     headerImageEnv: 'SEMINARIO_WHATSAPP_HEADER_IMAGE_URL',
     bodyTemplate:
-      'Hola {nombre}, recibimos tu inscripción al seminario {seminario} de Silicer.\n\n' +
-      'Fecha: {fecha}\n' +
-      'Horario: {horario}\n' +
-      'Lugar: Amadeo Mozart 169, Río Cuarto\n' +
-      'Valor: {valor}\n' +
-      'Seña para reservar: {sena}\n\n' +
-      'Tu lugar queda confirmado cuando registremos la seña. Respondé este mensaje y te pasamos los datos para abonarla.',
+      '¡Hola {nombre}! Nos alegra mucho que te hayas inscripto al seminario {seminario}. ✨\n\n📅 {fecha} · {horario} h\n📍 Amadeo Mozart 169, Banda Norte, Río Cuarto\n💰 Valor: {valor} por persona\n\nPara reservar tu lugar abonás una seña de {sena} (la mitad). El cupo es limitado y tu lugar queda confirmado cuando registremos la seña. La seña no posee devolución.\n\nPodés abonar:\n💳 Con tarjeta de crédito (5% de recargo): avisanos por acá y te pasamos cómo.\n🏦 Por transferencia:\n📌 Alias: silicer\n📌 CVU: 0000003100056515034890\n📌 Nombre: Flavia Carola Del Bel\n📌 Mercado Pago\n\nEl resto se abona el día del seminario, con el método que prefieras (con tarjeta, 5% de recargo).',
+  },
+  msg_seminario_inscripcion_info: {
+    metaTemplateName: 'seminario_inscripcion_info',
+    metaTemplateLang: 'es_AR',
+    category: 'MARKETING',
+    paramOrder: [],
+    bodyTemplate:
+      '🙏 En cuanto abones la seña, enviame el comprobante por acá indicando tu nombre para confirmar tu lugar.\n\n🍷 Qué vas a vivir esa noche:\n🥂 Bienvenida con una copa de sidra y tapeo: brochettes de quesos, aceitunas y más.\n🏺 Clase sobre estilos cerámicos del Noroeste argentino y su proceso de manufactura.\n✋ Elección y construcción de tu propia pieza cerámica.\n🍽️ Cena con menú andino: causa peruana con copa de vino y soda.\n\n🍹 Vamos a tener bebida disponible para consumo extra, con costo aparte.\n\n🔥 Tu pieza pasa por el horno y la retirás unas 2 semanas después. Te avisamos por acá.\n\n¡Cualquier duda, escribinos! Te esperamos. 🏺',
   },
 };
 
