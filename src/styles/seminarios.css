@@ -948,14 +948,14 @@
   align-items: center;
   justify-content: center;
   min-height: clamp(300px, 42vw, 460px);
-  --sem-fondo: linear-gradient(rgba(70, 34, 18, 0.42), rgba(70, 34, 18, 0.42)),
+  --sem-fondo: linear-gradient(rgba(70, 34, 18, 0.28), rgba(70, 34, 18, 0.28)),
     url('/seminarios/banda-taller-900.webp') center / cover, var(--sem-terracota-os);
   color: var(--sem-crema);
 }
 
 @media (min-width: 900px) {
   .sem-bloque--banda {
-    --sem-fondo: linear-gradient(rgba(70, 34, 18, 0.42), rgba(70, 34, 18, 0.42)),
+    --sem-fondo: linear-gradient(rgba(70, 34, 18, 0.28), rgba(70, 34, 18, 0.28)),
       url('/seminarios/banda-taller-1600.webp') center / cover, var(--sem-terracota-os);
   }
 }
