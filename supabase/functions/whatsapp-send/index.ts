@@ -116,19 +116,9 @@ async function sendTemplateMessage(
   template: (typeof META_TEMPLATES)[string],
   variables: Record<string, string>,
 ) {
-  const bodyParams = Object.fromEntries(
+  const processedParams = Object.fromEntries(
     template.paramOrder.map((varName, idx) => [String(idx + 1), variables[varName] ?? '']),
   )
-
-  // Las plantillas con imagen en el encabezado mandan la imagen junto a las variables del
-  // cuerpo. Las demás siguen mandando solo las variables, igual que antes.
-  const headerImageUrl = template.headerImageEnv ? Deno.env.get(template.headerImageEnv) : undefined
-  if (template.headerImageEnv && !headerImageUrl) {
-    throw new Error(`Falta el secret ${template.headerImageEnv} con la URL de la imagen del encabezado`)
-  }
-  const processedParams = headerImageUrl
-    ? { header: { media_url: headerImageUrl, media_type: 'image' }, body: bodyParams }
-    : bodyParams
 
   const res = await chatwootFetch(
     baseUrl,

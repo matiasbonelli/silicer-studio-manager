@@ -6,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-// Van en este orden: primero datos y pago (con imagen), después la info de la noche.
+// Van en este orden: primero datos y pago, después la info de la noche.
 const TEMPLATE_KEYS = ['msg_seminario_inscripcion_recibida', 'msg_seminario_inscripcion_info']
 const TZ = 'America/Argentina/Cordoba'
 
