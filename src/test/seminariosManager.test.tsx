@@ -46,6 +46,7 @@ const mocks = vi.hoisted(() => ({
   listarInscripciones: vi.fn(),
   actualizarInscripcion: vi.fn(),
   reintentarWhatsApp: vi.fn(),
+  enviarConfirmacionPago: vi.fn(),
 }));
 
 vi.mock('@/lib/seminariosAdmin', () => mocks);
@@ -58,6 +59,7 @@ beforeEach(() => {
   mocks.listarSeminarios.mockResolvedValue([seminario]);
   mocks.listarInscripciones.mockResolvedValue(inscripciones);
   mocks.actualizarInscripcion.mockResolvedValue({ ok: true });
+  mocks.enviarConfirmacionPago.mockResolvedValue({ ok: true });
   mocks.reintentarWhatsApp.mockResolvedValue({ ok: true });
 });
 
@@ -101,6 +103,8 @@ describe('SeminariosManager', () => {
     const [id, cambios] = mocks.actualizarInscripcion.mock.calls[0];
     expect(id).toBe('i1');
     expect(cambios).toMatchObject({ payment_status: 'deposit', payment_amount: 37500, status: 'confirmed' });
+    await waitFor(() => expect(mocks.enviarConfirmacionPago).toHaveBeenCalledTimes(1));
+    expect(mocks.enviarConfirmacionPago.mock.calls[0][2]).toEqual({ tipo: 'deposit', monto: 37500 });
   });
 
   it('cancelar pide confirmación y deja la seña registrada (solo cambia el estado)', async () => {

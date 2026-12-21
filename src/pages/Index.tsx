@@ -8,15 +8,14 @@ import '@/styles/landing.css';
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, useGSAP);
 import { supabase } from '@/integrations/supabase/client';
 import { Schedule, DAY_NAMES } from '@/types/database';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import ModalListo from '@/components/landing/ModalListo';
 import { useToast } from '@/hooks/use-toast';
 import { z } from 'zod';
-import { Send, Loader2, CheckCircle2, X } from 'lucide-react';
+import { Send, Loader2 } from 'lucide-react';
 import { InstagramIcon } from '@/components/landing/icons';
 import CustomCursor from '@/components/landing/CustomCursor';
 import Noise from '@/components/landing/Noise';
@@ -197,16 +196,6 @@ export default function Index() {
 
     fetchSchedules();
   }, [toast]);
-
-  // Auto-close success modal after 15 seconds
-  useEffect(() => {
-    if (showSuccessModal) {
-      const timer = setTimeout(() => {
-        setShowSuccessModal(false);
-      }, 15000);
-      return () => clearTimeout(timer);
-    }
-  }, [showSuccessModal]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -648,35 +637,12 @@ export default function Index() {
         </div>
       </footer>
 
-      {/* Success Modal */}
-      <Dialog open={showSuccessModal} onOpenChange={setShowSuccessModal}>
-        <DialogContent className="sm:max-w-md landing-page">
-          <button
-            onClick={() => setShowSuccessModal(false)}
-            className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-          >
-            <X className="h-4 w-4" />
-            <span className="sr-only">Cerrar</span>
-          </button>
-          <div className="flex flex-col items-center justify-center text-center py-6">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-10 h-10 text-green-600" />
-            </div>
-            <h2 className="text-2xl text-[var(--landing-ink)] mb-3">
-              ¡Listo! Ya recibimos tu preinscripción
-            </h2>
-            <p className="text-[var(--landing-muted)] leading-relaxed max-w-sm">
-              En breve te vamos a enviar toda la información por WhatsApp para que puedas confirmar tu lugar. ¡Gracias por elegir Silicer!
-            </p>
-            <Button
-              onClick={() => setShowSuccessModal(false)}
-              className="mt-6 bg-[var(--landing-primary)] hover:bg-[var(--landing-primary-hover)] text-[var(--landing-primary-foreground)] rounded-[var(--landing-radius-md)] px-8"
-            >
-              Entendido
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ModalListo
+        abierto={showSuccessModal}
+        onCerrar={() => setShowSuccessModal(false)}
+        titulo="¡Listo! Ya recibimos tu preinscripción"
+        texto="En breve te vamos a enviar toda la información por WhatsApp para que puedas confirmar tu lugar. ¡Gracias por elegir Silicer!"
+      />
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { fechaCorta, horario, pesos } from '@/lib/seminarios';
 
 // Las tablas de seminarios son nuevas y todavía no están en los tipos generados de Supabase
 // (src/integrations/supabase/types.ts), así que se usa el cliente sin tipos de tablas.
@@ -69,6 +70,37 @@ export async function actualizarInscripcion(
 /** Reintenta el WhatsApp de una inscripción (solo un admin puede: la función lo verifica). */
 export async function reintentarWhatsApp(id: string): Promise<{ ok: true } | { ok: false; message: string }> {
   const { data, error } = await db.functions.invoke('whatsapp-send-seminario', { body: { inscripcion_id: id } });
+  if (error || data?.success === false) {
+    return { ok: false, message: data?.error ?? error?.message ?? 'No se pudo enviar el WhatsApp' };
+  }
+  return { ok: true };
+}
+
+/** Avisa por WhatsApp que se registró la seña o el pago total (igual que en los talleres). */
+export async function enviarConfirmacionPago(
+  seminario: SeminarioAdmin,
+  inscripcion: InscripcionAdmin,
+  pago: { tipo: 'deposit' | 'paid'; monto: number },
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const comunes = {
+    nombre: inscripcion.first_name,
+    seminario: seminario.nombre,
+    fecha: fechaCorta(seminario.starts_at).toLowerCase(),
+    horario: horario(seminario.starts_at, seminario.ends_at),
+  };
+  const esSena = pago.tipo === 'deposit';
+  const { data, error } = await db.functions.invoke('whatsapp-send', {
+    body: {
+      phone: inscripcion.phone,
+      template_key: esSena ? 'msg_seminario_sena_confirmada' : 'msg_seminario_pago_total_confirmado',
+      contact_name: `${inscripcion.first_name} ${inscripcion.last_name}`,
+      variables: esSena
+        ? { ...comunes, monto: pesos(pago.monto), saldo: pesos(Math.max(inscripcion.precio_total - pago.monto, 0)) }
+        : comunes,
+      related_entity_type: 'seminario_inscripcion',
+      related_entity_id: inscripcion.id,
+    },
+  });
   if (error || data?.success === false) {
     return { ok: false, message: data?.error ?? error?.message ?? 'No se pudo enviar el WhatsApp' };
   }
