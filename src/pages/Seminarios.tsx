@@ -1,9 +1,13 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Banknote, CalendarDays, Clock, Flame, MapPin } from 'lucide-react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import '@/styles/seminarios.css';
 import SeminarioForm from '@/components/seminarios/SeminarioForm';
 import BocetoVasija from '@/components/seminarios/BocetoVasija';
+import { Aparece, Titular, sinMovimiento } from '@/components/seminarios/Animaciones';
 import {
   fetchSeminarioPublico,
   esModoDemo,
@@ -14,6 +18,8 @@ import {
   pesos,
   type SeminarioPublico,
 } from '@/lib/seminarios';
+
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 const ESTILOS = ['Condorhuasi', 'Candelaria', 'Ciénaga', 'Aguada', 'Santa María'];
 
@@ -91,12 +97,35 @@ export default function Seminarios() {
     };
   }, [nombre]);
 
+  // Scroll suave, igual que en la landing. Se crea cuando la página ya está dibujada.
+  const smootherRef = useRef<ScrollSmoother | null>(null);
+  const listo = estado.tipo === 'listo';
+  useEffect(() => {
+    if (!listo || sinMovimiento()) return;
+    window.scrollTo(0, 0);
+    const smoother = ScrollSmoother.create({
+      wrapper: '#sem-wrapper',
+      content: '#sem-content',
+      smooth: 1.2,
+      effects: false,
+    });
+    smootherRef.current = smoother;
+    ScrollTrigger.refresh();
+    return () => {
+      smoother.kill();
+      smootherRef.current = null;
+    };
+  }, [listo]);
+
   const irAlFormulario = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const destino = inscripcionRef.current;
     if (!destino) return;
     e.preventDefault();
-    const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    destino.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+    if (smootherRef.current) {
+      smootherRef.current.scrollTo(destino, true, 'top top');
+    } else {
+      destino.scrollIntoView({ behavior: sinMovimiento() ? 'auto' : 'smooth', block: 'start' });
+    }
     destino.focus({ preventScroll: true });
   };
 
@@ -141,6 +170,8 @@ export default function Seminarios() {
         </p>
       )}
 
+      <div id="sem-wrapper">
+        <div id="sem-content">
       {/* 1. Portada */}
       <header className="sem-portada">
         <div className="sem-container">
@@ -195,7 +226,7 @@ export default function Seminarios() {
 
       {/* 2. La propuesta — bloque violeta, con el boceto de la vasija */}
       <section className="sem-bloque sem-bloque--violeta" aria-labelledby="propuesta-titulo">
-        <div className="sem-container sem-propuesta">
+        <Aparece className="sem-container sem-propuesta">
           <BocetoVasija className="sem-boceto" />
           <div className="sem-propuesta-cuerpo">
             <h2 id="propuesta-titulo" className="sem-antetitulo">
@@ -206,7 +237,7 @@ export default function Seminarios() {
               construir tu propia pieza y cerrar con una cena andina. No hace falta experiencia previa.
             </p>
           </div>
-        </div>
+        </Aparece>
 
         <div className="sem-cinta">
           <p className="sem-solo-lectores">Los cinco estilos: {ESTILOS.join(', ')}.</p>
@@ -235,27 +266,28 @@ export default function Seminarios() {
           />
           <p className="sem-antetitulo">{s.nombre}</p>
           <h2 id="momentos-titulo" className="sem-h2">
-            Una noche en
-            <br />4 momentos
+            <Titular texto="Una noche en" />
+            <br />
+            <Titular texto="4 momentos" />
           </h2>
           <ol className="sem-momentos">
-            {MOMENTOS.map(m => (
-              <li key={m.titulo}>
+            {MOMENTOS.map((m, i) => (
+              <Aparece as="li" key={m.titulo} delay={i * 120}>
                 <span className="sem-momento-titulo">
                   {m.titulo}
                   {m.detalle && <span className="sem-momento-detalle">{m.detalle}</span>}
                 </span>
-              </li>
+              </Aparece>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="sem-bloque sem-bloque--banda" aria-label="Construcción de tu pieza">
+      <section className="sem-bloque sem-bloque--banda" aria-labelledby="pieza-titulo">
         <div className="sem-container">
-          <p className="sem-antetitulo">Tercer momento</p>
-          <p className="sem-banda-texto">Elegís y construís tu propia pieza</p>
-          <p className="sem-banda-detalle">No hace falta experiencia previa.</p>
+          <h2 id="pieza-titulo" className="sem-banda-texto">
+            <Titular texto="Elegís y construís tu propia vasija" />
+          </h2>
         </div>
       </section>
 
@@ -263,19 +295,19 @@ export default function Seminarios() {
       <section className="sem-bloque sem-bloque--crema-2" aria-labelledby="dictan-titulo">
         <div className="sem-container">
           <h2 id="dictan-titulo" className="sem-h2">
-            Quiénes lo dictan
+            <Titular texto="Quiénes lo dictan" />
           </h2>
           <div className="sem-personas">
-            <article className="sem-persona">
+            <Aparece as="article" className="sem-persona">
               <h3>Carola Del Bel</h3>
               <p className="sem-persona-rol">Ceramista y dueña de Silicer</p>
               <p>Guía la parte práctica de la noche.</p>
-            </article>
-            <article className="sem-persona">
+            </Aparece>
+            <Aparece as="article" className="sem-persona" delay={150}>
               <h3>Dr. Ezequiel Del Bel</h3>
               <p className="sem-persona-rol">Doctor en arqueología</p>
               <p>Da la clase sobre los estilos cerámicos y su contexto.</p>
-            </article>
+            </Aparece>
           </div>
         </div>
       </section>
@@ -283,7 +315,7 @@ export default function Seminarios() {
       {/* 5. Info práctica — foto en duotono violeta con una tarjeta crema encima */}
       <section className="sem-bloque sem-bloque--foto" aria-labelledby="info-titulo">
         <div className="sem-container">
-          <div className="sem-tarjeta">
+          <Aparece className="sem-tarjeta">
             <h2 id="info-titulo" className="sem-antetitulo">
               Info práctica
             </h2>
@@ -329,7 +361,7 @@ export default function Seminarios() {
               </span>
               <p>Tu pieza pasa por el horno y la retirás unas 2 semanas después. Te avisamos por WhatsApp.</p>
             </div>
-          </div>
+          </Aparece>
         </div>
       </section>
 
@@ -339,9 +371,11 @@ export default function Seminarios() {
           <div className="sem-container">
             <p className="sem-antetitulo">Inscripción</p>
             <h2 id="inscripcion-titulo" className="sem-h2 sem-form-titulo">
-              Reservá tu lugar
+              <Titular texto="Reservá tu lugar" />
             </h2>
-            <SeminarioForm seminario={s} />
+            <Aparece>
+              <SeminarioForm seminario={s} />
+            </Aparece>
           </div>
         </section>
 
@@ -352,6 +386,8 @@ export default function Seminarios() {
             <Link to="/">silicer.com.ar</Link>
           </p>
         </footer>
+      </div>
+        </div>
       </div>
     </main>
   );

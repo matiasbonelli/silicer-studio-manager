@@ -965,6 +965,7 @@
 }
 
 .seminarios-page .sem-banda-texto {
+  color: var(--sem-crema);
   font-family: var(--sem-serif);
   font-size: var(--sem-fs-seccion);
   line-height: 1;
@@ -1018,8 +1019,10 @@
 }
 
 .seminarios-page .sem-demo {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 10;
   padding: 8px 16px;
   background: var(--sem-terracota-os);
@@ -1036,4 +1039,15 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* Titulares animados: espacio para que no se corten las letras que bajan (g, y, p). */
+.seminarios-page .split-parent {
+  padding-bottom: 0.12em;
+}
+
+/* La sección del formulario recibe el foco al tocar "Quiero inscribirme" (para lectores de
+   pantalla y teclado); no necesita un recuadro alrededor. */
+.seminarios-page #inscripcion:focus {
+  outline: none;
 }
