@@ -155,6 +155,17 @@ export const META_TEMPLATES: Record<string, MetaTemplateDef> = {
       '📍 Te esperamos en Amadeo Mozart 169, Banda Norte.\n\n' +
       '¡Cualquier duda decime! Estamos con muchas ganas de empezar. 🏺🧉',
   },
+  // Seminarios (ver supabase/functions/whatsapp-send-seminario).
+  // Un solo mensaje a propósito: con dos seguidos, Meta frenaba el segundo (error 131049).
+  msg_seminario_inscripcion_completa: {
+    metaTemplateName: 'seminario_inscripcion_completa',
+    metaTemplateLang: 'es_AR',
+    // Meta la aprobó como Marketing.
+    category: 'MARKETING',
+    paramOrder: ['nombre', 'seminario', 'fecha', 'horario', 'valor', 'sena'],
+    bodyTemplate:
+      '¡Hola {nombre}! Nos alegra que te hayas inscripto al seminario {seminario}. ✨\n\n📅 {fecha} · {horario} h\n📍 Amadeo Mozart 169, Banda Norte, Río Cuarto\n💰 {valor} por persona\n\nPara reservar tu lugar abonás una seña de {sena} (no tiene devolución). El cupo es limitado. El resto se abona ese día.\n🏦 Alias: silicer\nCVU: 0000003100056515034890\nA nombre de Flavia Carola Del Bel (Mercado Pago)\n💳 Con tarjeta tiene 5% de recargo: avisanos.\n🙏 Mandanos el comprobante por acá para confirmar.\n\n🍷 Tu noche:\n🥂 Sidra y tapeo: brochettes de quesos, aceitunas y más\n🏺 Clase sobre estilos cerámicos del Noroeste argentino y su manufactura\n✋ Elegís y construís tu propia pieza\n🍽️ Cena andina: causa peruana, vino y soda\n🍹 Bebida extra con costo aparte\n\n🔥 Retirás tu pieza horneada unas 2 semanas después.\n\n¡Te esperamos! 🏺',
+  },
 };
 
 export function renderTemplate(template: string, vars: Record<string, string>): string {

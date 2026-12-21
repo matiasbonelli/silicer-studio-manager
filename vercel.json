@@ -1,5 +1,16 @@
 {
   "rewrites": [
+    {
+      "source": "/seminarios",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|meta-externalagent|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot).*"
+        }
+      ],
+      "destination": "/seminarios/compartir.html"
+    },
     { "source": "/(.*)", "destination": "/" }
   ]
 }

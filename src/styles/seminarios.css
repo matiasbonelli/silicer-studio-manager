@@ -1,0 +1,1053 @@
+/*
+ * Página /seminarios — estilo propio, aislado bajo `.seminarios-page`.
+ * Sigue los flyers del seminario (papel crema, violeta, terracota, arco con la vasija).
+ * No usa los tokens de la landing (`.landing-page`) ni los del admin: este estilo es solo
+ * para esta página. Las fuentes (Fraunces e Instrument Sans) están alojadas en
+ * /public/seminarios/fonts y solo se cargan al entrar acá.
+ */
+
+/* ---------- Tipografías (subset latin, alojadas en el proyecto) ---------- */
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/seminarios/fonts/fraunces-latin-full-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/seminarios/fonts/fraunces-latin-full-italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/seminarios/fonts/instrument-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Tokens ---------- */
+
+.seminarios-page {
+  --sem-violeta: #583a8f;
+  --sem-violeta-hover: #47307a;
+  --sem-terracota: #a95a36;       /* solo en textos desde 24 px y en detalles */
+  --sem-terracota-os: #8f4a2b;    /* textos chicos en terracota */
+  --sem-crema: #f2eadf;
+  --sem-crema-claro: #faf6ef;
+  --sem-error: #9b2a1c;
+
+  --sem-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sem-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Tamaños: celular (375 px) → escritorio (1280 px) */
+  --sem-fs-titulo: clamp(52px, calc(52px + 52 * (100vw - 375px) / 905), 104px);
+  --sem-fs-seccion: clamp(38px, calc(38px + 26 * (100vw - 375px) / 905), 64px);
+  --sem-fs-bajada: clamp(26px, calc(26px + 14 * (100vw - 375px) / 905), 40px);
+  --sem-fs-dato: clamp(22px, calc(22px + 10 * (100vw - 375px) / 905), 32px);
+  --sem-fs-antetitulo: clamp(13px, calc(13px + 2 * (100vw - 375px) / 905), 15px);
+  --sem-fs-texto: clamp(17px, calc(17px + 1 * (100vw - 375px) / 905), 18px);
+
+  --sem-pad: clamp(24px, 6vw, 56px);
+
+  min-height: 100vh;
+  color: var(--sem-violeta);
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-texto);
+  font-weight: 400;
+  line-height: 1.6;
+  background-color: var(--sem-crema);
+  -webkit-font-smoothing: antialiased;
+}
+
+.seminarios-page *,
+.seminarios-page *::before,
+.seminarios-page *::after {
+  box-sizing: border-box;
+}
+
+.seminarios-page h1,
+.seminarios-page h2,
+.seminarios-page h3,
+.seminarios-page p,
+.seminarios-page ol,
+.seminarios-page dl,
+.seminarios-page dd {
+  margin: 0;
+  padding: 0;
+}
+
+.seminarios-page h1,
+.seminarios-page h2,
+.seminarios-page h3 {
+  font-family: var(--sem-serif);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+  color: var(--sem-violeta);
+}
+
+.seminarios-page a {
+  color: inherit;
+}
+
+.seminarios-page :focus-visible {
+  outline: 3px solid var(--sem-terracota-os);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sem-container {
+  width: min(100% - 2 * var(--sem-pad), 1120px);
+  margin-inline: auto;
+}
+
+/* Texto de lectura: centrado, con un ancho cómodo (60–65 caracteres) */
+.seminarios-page .sem-lectura {
+  max-width: 62ch;
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* ---------- Elementos repetidos ---------- */
+
+.sem-antetitulo {
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-antetitulo);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--sem-violeta);
+}
+
+.sem-h2 {
+  font-size: var(--sem-fs-seccion);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Bloques de color ----------
+   Cada sección es un bloque de un color distinto, con el borde de arriba en arco. El arco es
+   más ancho que la pantalla, así llega a los bordes sin "bajada" vertical. Cada bloque sube
+   por encima del anterior la altura de la curva, y su contenido se centra en la franja
+   visible (por eso el padding de arriba es menor que el de abajo). El fondo va en ::before
+   para que el recorte curvo no corte lo que sobresale (por ejemplo el círculo del detalle). */
+
+.seminarios-page {
+  --sem-curva: clamp(36px, 6vw, 84px);
+}
+
+.sem-bloque {
+  --sem-pb: clamp(32px, 5vw, 60px);
+  --sem-pt: calc(var(--sem-pb) + var(--sem-curva) * 0.25);
+  position: relative;
+  isolation: isolate;
+  margin-top: calc(-1 * var(--sem-curva));
+  padding: var(--sem-pt) 0 calc(var(--sem-curva) + var(--sem-pb));
+  text-align: center;
+}
+
+.sem-bloque::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sem-fondo);
+  clip-path: polygon(
+      0% calc(var(--sem-curva) * 0.997),
+      2.5% calc(var(--sem-curva) * 0.872),
+      5% calc(var(--sem-curva) * 0.762),
+      7.5% calc(var(--sem-curva) * 0.663),
+      10% calc(var(--sem-curva) * 0.576),
+      12.5% calc(var(--sem-curva) * 0.497),
+      15% calc(var(--sem-curva) * 0.426),
+      17.5% calc(var(--sem-curva) * 0.362),
+      20% calc(var(--sem-curva) * 0.305),
+      22.5% calc(var(--sem-curva) * 0.253),
+      25% calc(var(--sem-curva) * 0.207),
+      27.5% calc(var(--sem-curva) * 0.166),
+      30% calc(var(--sem-curva) * 0.130),
+      32.5% calc(var(--sem-curva) * 0.099),
+      35% calc(var(--sem-curva) * 0.072),
+      37.5% calc(var(--sem-curva) * 0.050),
+      40% calc(var(--sem-curva) * 0.032),
+      42.5% calc(var(--sem-curva) * 0.018),
+      45% calc(var(--sem-curva) * 0.008),
+      47.5% calc(var(--sem-curva) * 0.002),
+      50% calc(var(--sem-curva) * 0.000),
+      52.5% calc(var(--sem-curva) * 0.002),
+      55% calc(var(--sem-curva) * 0.008),
+      57.5% calc(var(--sem-curva) * 0.018),
+      60% calc(var(--sem-curva) * 0.032),
+      62.5% calc(var(--sem-curva) * 0.050),
+      65% calc(var(--sem-curva) * 0.072),
+      67.5% calc(var(--sem-curva) * 0.099),
+      70% calc(var(--sem-curva) * 0.130),
+      72.5% calc(var(--sem-curva) * 0.166),
+      75% calc(var(--sem-curva) * 0.207),
+      77.5% calc(var(--sem-curva) * 0.253),
+      80% calc(var(--sem-curva) * 0.305),
+      82.5% calc(var(--sem-curva) * 0.362),
+      85% calc(var(--sem-curva) * 0.426),
+      87.5% calc(var(--sem-curva) * 0.497),
+      90% calc(var(--sem-curva) * 0.576),
+      92.5% calc(var(--sem-curva) * 0.663),
+      95% calc(var(--sem-curva) * 0.762),
+      97.5% calc(var(--sem-curva) * 0.872),
+      100% calc(var(--sem-curva) * 0.997),
+      100% 100%,
+      0 100%
+    );
+}
+
+.sem-bloque .sem-antetitulo {
+  margin-bottom: 20px;
+}
+
+/* Crema → marrón cálido (el de la acuarela del flyer): cada bloque crema es un poco más
+   cálido que el anterior, así la página entera baja de crema a marrón. */
+.sem-bloque--crema {
+  --sem-fondo: linear-gradient(180deg, #f1e6d8 0%, #e9d3be 100%);
+  color: var(--sem-violeta);
+}
+
+.sem-bloque--crema-2 {
+  --sem-fondo: linear-gradient(180deg, #e9d3be 0%, #e3c8af 100%);
+  color: var(--sem-violeta);
+}
+
+.sem-bloque--crema-3 {
+  --sem-fondo: linear-gradient(180deg, #e3c8af 0%, #dfbca2 55%, #dbb096 100%);
+  color: var(--sem-violeta);
+}
+
+.sem-bloque--violeta {
+  --sem-fondo: linear-gradient(180deg, #5d3f96 0%, #4b327f 100%);
+  color: var(--sem-crema);
+}
+
+/* Dentro del bloque violeta, los títulos y textos van en crema */
+.seminarios-page .sem-bloque--violeta h2,
+.seminarios-page .sem-bloque--violeta h3,
+.seminarios-page .sem-bloque--violeta .sem-antetitulo {
+  color: var(--sem-crema);
+}
+
+/* Foto en duotono violeta (foto del taller, provisoria) con la tarjeta de info encima */
+.sem-bloque--foto {
+  --sem-fondo: url('/seminarios/fondo-info-1400.webp') center / cover, var(--sem-violeta);
+  color: var(--sem-violeta);
+}
+
+@media (min-width: 900px) {
+  .sem-bloque--foto {
+    --sem-fondo: url('/seminarios/fondo-info-2400.webp') center / cover, var(--sem-violeta);
+  }
+}
+
+/* ---------- Botón ---------- */
+
+.sem-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 14px 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sem-violeta);
+  color: var(--sem-crema);
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-texto);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.seminarios-page .sem-boton,
+.seminarios-page .sem-boton:visited {
+  color: var(--sem-crema);
+}
+
+.sem-boton:hover {
+  background: var(--sem-violeta-hover);
+}
+
+/* ---------- Portada ---------- */
+
+.sem-portada {
+  display: flex;
+  flex-direction: column;
+  min-height: min(100svh, 780px);
+  padding-block: 28px calc(clamp(32px, 4vw, 48px) + var(--sem-curva));
+  overflow-x: clip;             /* el círculo puede asomar sin generar scroll horizontal */
+  background: linear-gradient(180deg, #f6eee2 0%, #f1e6d8 100%);
+}
+
+.sem-portada > .sem-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.sem-logo {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin-inline: auto;
+}
+
+.sem-portada-grid {
+  display: grid;
+  flex: 1;
+  align-content: center;   /* centrado vertical dentro de la pantalla */
+  gap: 40px;
+  margin-top: clamp(20px, 4vw, 40px);
+  justify-items: center;
+  text-align: center;
+}
+
+.sem-portada-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.sem-titulo {
+  font-size: var(--sem-fs-titulo);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.sem-titulo em {
+  font-style: italic;
+}
+
+.sem-bajada {
+  font-family: var(--sem-serif);
+  font-style: italic;
+  font-size: var(--sem-fs-bajada);
+  line-height: 1.15;
+  color: var(--sem-terracota);
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sem-portada-texto .sem-boton {
+  margin-top: 10px;
+}
+
+.sem-cupo-aviso {
+  font-size: 15px;
+  color: var(--sem-violeta);
+}
+
+/* Arco con un círculo fino de terracota detrás, como el de la referencia */
+.sem-arco-wrap {
+  position: relative;
+  width: min(100%, 440px);
+}
+
+.sem-circulo {
+  position: absolute;
+  bottom: 0;                    /* el borde de abajo del círculo = el borde de abajo del arco */
+  left: 50%;
+  width: 122%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border: 1.5px solid var(--sem-terracota);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Arco: media circunferencia arriba, esquinas de abajo apenas redondeadas (~20 px).
+   Los radios horizontales y verticales se dan por separado para que el arco sea
+   un semicírculo exacto en proporción 5:6. */
+.sem-arco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  border-radius: 50% 50% 20px 20px / 41.667% 41.667% 20px 20px;
+  background: var(--sem-crema);
+}
+
+.sem-arco img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 900px) {
+  .sem-portada {
+    padding-top: 36px;
+  }
+
+  /* Escritorio: texto a un lado y arco al otro, los dos centrados en altura */
+  .sem-portada-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(40px, 6vw, 96px);
+    align-items: center;
+    justify-items: stretch;
+  }
+
+  .sem-portada-texto {
+    gap: 22px;
+  }
+
+  .sem-arco-wrap {
+    justify-self: end;
+    width: min(100%, 460px);
+  }
+}
+
+/* ---------- La propuesta ---------- */
+
+.sem-propuesta {
+  display: grid;
+  gap: clamp(20px, 4vw, 40px);
+  justify-items: center;
+  align-items: center;
+}
+
+.sem-boceto {
+  width: clamp(150px, 38vw, 240px);
+  height: auto;
+  color: var(--sem-crema);
+  opacity: 0.92;
+}
+
+@media (min-width: 900px) {
+  .sem-propuesta {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .sem-boceto {
+    width: min(100%, 320px);
+  }
+}
+
+.seminarios-page .sem-propuesta-texto {
+  font-family: var(--sem-serif);
+  font-size: var(--sem-fs-dato);
+  line-height: 1.25;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+  max-width: 24em;
+  margin-inline: auto;
+}
+
+/* ---------- La noche en 4 momentos ---------- */
+
+/* Dos momentos por lado: 1 y 2 arriba, 3 y 4 abajo; cada uno con su número encima. */
+.sem-detalle {
+  --sem-d: clamp(132px, 20vw, 190px);
+  display: block;
+  width: var(--sem-d);
+  height: var(--sem-d);
+  margin: calc(-1 * (var(--sem-pt) + 0.5 * var(--sem-d))) auto 28px;
+  border: 6px solid #f1e6d8;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f1e6d8;
+}
+
+.sem-momentos {
+  list-style: none;
+  margin: clamp(36px, 6vw, 64px) auto 0 !important;
+  max-width: 880px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 5vw, 56px) clamp(20px, 5vw, 72px);
+  counter-reset: momento;
+}
+
+.sem-momentos li {
+  counter-increment: momento;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.sem-momentos li::before {
+  content: counter(momento);
+  font-family: var(--sem-serif);
+  font-style: italic;
+  font-size: var(--sem-fs-bajada);
+  line-height: 1;
+  color: var(--sem-terracota);
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sem-momento-titulo {
+  font-size: var(--sem-fs-texto);
+  line-height: 1.4;
+}
+
+.sem-momento-detalle {
+  display: block;
+  margin-top: 4px;
+  color: var(--sem-violeta);
+  opacity: 0.85;
+}
+
+/* ---------- Quiénes lo dictan ---------- */
+
+.sem-personas {
+  display: grid;
+  gap: clamp(28px, 4vw, 40px);
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
+@media (min-width: 760px) {
+  .sem-personas {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 6vw, 80px);
+  }
+}
+
+.sem-persona h3 {
+  font-size: var(--sem-fs-dato);
+  line-height: 1.15;
+}
+
+.sem-persona-rol {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--sem-terracota-os);
+}
+
+.sem-persona p:last-child {
+  margin: 12px auto 0;
+  max-width: 40ch;
+}
+
+/* ---------- Info práctica ---------- */
+
+.sem-tarjeta {
+  max-width: 780px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 56px) clamp(22px, 5vw, 56px);
+  border-radius: 28px;
+  background-color: var(--sem-crema-claro);
+  color: var(--sem-violeta);
+}
+
+.sem-info {
+  display: grid;
+  gap: clamp(22px, 3vw, 32px) clamp(32px, 6vw, 80px);
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
+@media (min-width: 760px) {
+  .sem-info {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sem-info-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sem-icono {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 10px;
+  border: 1.5px solid var(--sem-violeta);
+  border-radius: 50%;
+  color: var(--sem-violeta);
+}
+
+.sem-icono svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+
+.sem-info dt {
+  font-size: var(--sem-fs-antetitulo);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sem-terracota-os);
+  margin-bottom: 4px;
+}
+
+.sem-info dd {
+  font-family: var(--sem-serif);
+  font-size: var(--sem-fs-dato);
+  line-height: 1.25;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sem-info dd small {
+  display: block;
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-texto);
+  line-height: 1.5;
+}
+
+.sem-retiro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-top: clamp(24px, 4vw, 36px);
+  border-top: 1px solid rgba(88, 58, 143, 0.25);
+}
+
+.sem-retiro .sem-icono {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+}
+
+.seminarios-page .sem-retiro p {
+  max-width: 52ch;
+}
+
+/* ---------- Cierre: formulario + pie, sobre el degradado marrón ---------- */
+
+.sem-final {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(48px, 7vw, 80px);
+  padding-bottom: 40px;
+  text-align: center;
+}
+
+.sem-form-titulo {
+  margin-bottom: 20px;
+}
+
+.seminarios-page .sem-form-aviso {
+  max-width: 46ch;
+  margin-inline: auto;
+  color: var(--sem-violeta);
+}
+
+.sem-pie {
+  text-align: center;
+}
+
+.sem-pie .sem-logo {
+  margin-inline: auto;
+  width: 100px;
+}
+
+.sem-pie p {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--sem-violeta);
+}
+
+.sem-pie a {
+  text-underline-offset: 3px;
+}
+
+/* ---------- Formulario de inscripción ----------
+   Va directo sobre el papel: sin tarjeta flotante ni sombras. Etiqueta siempre visible
+   arriba de cada campo; fondo crema claro y borde violeta fino que se engrosa al enfocar. */
+
+.sem-form {
+  display: grid;
+  gap: 22px;
+  width: min(100%, 560px);
+  margin: clamp(28px, 4vw, 44px) auto 0;
+  text-align: left;
+}
+
+.sem-campos-fila {
+  display: grid;
+  gap: 22px;
+}
+
+@media (min-width: 560px) {
+  .sem-campos-fila {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sem-campo label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.sem-campo input[type='text'],
+.sem-campo input[type='tel'],
+.sem-campo select,
+.sem-campo textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--sem-violeta);
+  border-radius: 12px;
+  background-color: var(--sem-crema-claro);
+  color: var(--sem-violeta);
+  font-family: var(--sem-sans);
+  font-size: var(--sem-fs-texto);
+  font-weight: 400;
+  line-height: 1.4;
+  transition: box-shadow 0.15s ease;
+}
+
+.sem-campo textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.sem-campo select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8' fill='none'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23583a8f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
+/* Al enfocar, el borde violeta se engrosa (1 px → 2 px) sin mover nada. */
+.seminarios-page .sem-campo input:focus,
+.seminarios-page .sem-campo select:focus,
+.seminarios-page .sem-campo textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px var(--sem-violeta);
+}
+
+.sem-campo [aria-invalid='true'] {
+  border-color: var(--sem-error);
+  box-shadow: 0 0 0 1px var(--sem-error);
+}
+
+.seminarios-page .sem-ayuda {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.seminarios-page .sem-totales {
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+.sem-totales strong {
+  font-weight: 600;
+}
+
+/* Los errores se dicen con texto (y color), nunca solo con color. */
+.seminarios-page .sem-error {
+  margin-top: 6px;
+  color: var(--sem-error);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.seminarios-page .sem-error-servidor {
+  margin-top: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--sem-error);
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.sem-campo-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sem-campo-check input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--sem-violeta);
+  cursor: pointer;
+}
+
+.sem-campo-check label {
+  margin: 0;
+  font-size: var(--sem-fs-texto);
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+/* Campo de alergias: se abre justo debajo del check, con una transición suave. */
+.sem-colapso {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -22px;            /* compensa el gap del form mientras está cerrado */
+  visibility: hidden;
+  opacity: 0;
+  transition: grid-template-rows 0.3s ease, opacity 0.25s ease, margin-top 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.sem-colapso[data-abierto='true'] {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+.sem-colapso-interior {
+  min-height: 0;
+  overflow: hidden;
+  padding: 2px;                 /* deja ver el borde engrosado al enfocar */
+  margin: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sem-colapso,
+  .sem-colapso[data-abierto='true'] {
+    transition: none;
+  }
+}
+
+.sem-trampa {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.sem-form-boton {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.sem-form-boton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sem-form-estado {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 520px);
+  margin: clamp(24px, 4vw, 40px) auto 0;
+}
+
+.seminarios-page .sem-form-estado-titulo {
+  font-family: var(--sem-serif);
+  font-size: var(--sem-fs-dato);
+  line-height: 1.15;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.seminarios-page .sem-form-resumen {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ---------- Franja de estilos y banda con foto ---------- */
+
+/* Franja de los cinco estilos que se desplaza despacio (se detiene con "reducir movimiento") */
+.sem-cinta {
+  margin-top: clamp(36px, 6vw, 64px);
+  margin-bottom: calc(clamp(132px, 20vw, 190px) / 2 + 12px); /* deja lugar al círculo del bloque siguiente */
+  overflow: hidden;
+  border-block: 1px solid rgba(242, 234, 223, 0.35);
+  padding-block: 14px;
+}
+
+.sem-cinta-pista {
+  display: flex;
+  width: max-content;
+  animation: sem-cinta 40s linear infinite;
+}
+
+.sem-cinta ul {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sem-cinta li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  padding-inline: 28px;
+  font-family: var(--sem-serif);
+  font-style: italic;
+  font-size: var(--sem-fs-dato);
+  line-height: 1.2;
+  color: var(--sem-crema);
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.sem-cinta li::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: 56px;
+  border-radius: 50%;
+  background: var(--sem-crema);
+  opacity: 0.55;
+}
+
+@keyframes sem-cinta {
+  to {
+    transform: translateX(-33.3333%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sem-cinta-pista {
+    animation: none;
+    width: auto;
+    justify-content: center;
+  }
+
+  .sem-cinta ul:not(:first-child) {
+    display: none;
+  }
+
+  .sem-cinta ul {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .sem-cinta li:last-child::after {
+    display: none;
+  }
+}
+
+/* Banda con foto del taller en duotono terracota y una frase grande */
+.sem-bloque--banda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(300px, 42vw, 460px);
+  --sem-fondo: linear-gradient(rgba(70, 34, 18, 0.28), rgba(70, 34, 18, 0.28)),
+    url('/seminarios/banda-taller-1400.webp') center / cover, var(--sem-terracota-os);
+  color: var(--sem-crema);
+}
+
+@media (min-width: 900px) {
+  .sem-bloque--banda {
+    --sem-fondo: linear-gradient(rgba(70, 34, 18, 0.28), rgba(70, 34, 18, 0.28)),
+      url('/seminarios/banda-taller-2400.webp') center / cover, var(--sem-terracota-os);
+  }
+}
+
+.seminarios-page .sem-bloque--banda .sem-antetitulo {
+  color: var(--sem-crema);
+}
+
+.seminarios-page .sem-banda-texto {
+  color: var(--sem-crema);
+  font-family: var(--sem-serif);
+  font-size: var(--sem-fs-seccion);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'SOFT' 0, 'WONK' 1;
+}
+
+.seminarios-page .sem-banda-detalle {
+  margin-top: 12px;
+  font-family: var(--sem-serif);
+  font-style: italic;
+  font-size: var(--sem-fs-dato);
+}
+
+/* ---------- Estados (cargando / error / no disponible) ---------- */
+
+.sem-estado {
+  min-height: 70vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  text-align: center;
+  padding: 48px var(--sem-pad);
+}
+
+.sem-estado h1 {
+  font-size: var(--sem-fs-seccion);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Movimiento: una aparición suave de la portada ---------- */
+
+@keyframes sem-aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sem-aparece {
+    animation: sem-aparecer 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--sem-delay, 0s);
+  }
+}
+
+.seminarios-page .sem-demo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 8px 16px;
+  background: var(--sem-terracota-os);
+  color: var(--sem-crema);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sem-solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Titulares animados: espacio para que no se corten las letras que bajan (g, y, p). */
+.seminarios-page .split-parent {
+  padding-bottom: 0.12em;
+}
+
+/* La sección del formulario recibe el foco al tocar "Quiero inscribirme" (para lectores de
+   pantalla y teclado); no necesita un recuadro alrededor. */
+.seminarios-page #inscripcion:focus {
+  outline: none;
+}

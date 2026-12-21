@@ -1,1 +1,5 @@
 project_id = "rfylpggqlixugtrkubuh"
+
+# La llama la web pública (la clave publicable no es un JWT); valida todo por su cuenta.
+[functions.whatsapp-send-seminario]
+verify_jwt = false
