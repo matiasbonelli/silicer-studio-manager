@@ -156,22 +156,15 @@ export const META_TEMPLATES: Record<string, MetaTemplateDef> = {
       '¡Cualquier duda decime! Estamos con muchas ganas de empezar. 🏺🧉',
   },
   // Seminarios (ver supabase/functions/whatsapp-send-seminario).
-  msg_seminario_inscripcion_recibida: {
-    metaTemplateName: 'seminario_inscripcion_recibida',
+  // Un solo mensaje a propósito: con dos seguidos, Meta frenaba el segundo (error 131049).
+  msg_seminario_inscripcion_completa: {
+    metaTemplateName: 'seminario_inscripcion_completa',
     metaTemplateLang: 'es_AR',
-    // Lleva datos de pago: Meta clasifica así a las de preinscripción (ver arriba).
-    category: 'MARKETING',
+    // Si Meta la aprueba como Marketing, cambiar acá.
+    category: 'UTILITY',
     paramOrder: ['nombre', 'seminario', 'fecha', 'horario', 'valor', 'sena'],
     bodyTemplate:
-      '¡Hola {nombre}! Nos alegra mucho que te hayas inscripto al seminario {seminario}. ✨\n\n📅 {fecha} · {horario} h\n📍 Amadeo Mozart 169, Banda Norte, Río Cuarto\n💰 Valor: {valor} por persona\n\nPara reservar tu lugar abonás una seña de {sena} (la mitad). El cupo es limitado y tu lugar queda confirmado cuando registremos la seña. La seña no posee devolución.\n\nPodés abonar:\n💳 Con tarjeta de crédito (5% de recargo): avisanos por acá y te pasamos cómo.\n🏦 Por transferencia:\n📌 Alias: silicer\n📌 CVU: 0000003100056515034890\n📌 Nombre: Flavia Carola Del Bel\n📌 Mercado Pago\n\nEl resto se abona el día del seminario, con el método que prefieras (con tarjeta, 5% de recargo).',
-  },
-  msg_seminario_inscripcion_info: {
-    metaTemplateName: 'seminario_inscripcion_info',
-    metaTemplateLang: 'es_AR',
-    category: 'MARKETING',
-    paramOrder: [],
-    bodyTemplate:
-      '🙏 En cuanto abones la seña, enviame el comprobante por acá indicando tu nombre para confirmar tu lugar.\n\n🍷 Qué vas a vivir esa noche:\n🥂 Bienvenida con una copa de sidra y tapeo: brochettes de quesos, aceitunas y más.\n🏺 Clase sobre estilos cerámicos del Noroeste argentino y su proceso de manufactura.\n✋ Elección y construcción de tu propia pieza cerámica.\n🍽️ Cena con menú andino: causa peruana con copa de vino y soda.\n\n🍹 Vamos a tener bebida disponible para consumo extra, con costo aparte.\n\n🔥 Tu pieza pasa por el horno y la retirás unas 2 semanas después. Te avisamos por acá.\n\n¡Cualquier duda, escribinos! Te esperamos. 🏺',
+      '¡Hola {nombre}! Nos alegra que te hayas inscripto al seminario {seminario}. ✨\n\n📅 {fecha} · {horario} h\n📍 Amadeo Mozart 169, Banda Norte, Río Cuarto\n💰 {valor} por persona\n\nPara reservar tu lugar abonás una seña de {sena} (no tiene devolución). El cupo es limitado. El resto se abona ese día.\n🏦 Alias: silicer\nCVU: 0000003100056515034890\nA nombre de Flavia Carola Del Bel (Mercado Pago)\n💳 Con tarjeta tiene 5% de recargo: avisanos.\n🙏 Mandanos el comprobante por acá para confirmar.\n\n🍷 Tu noche:\n🥂 Sidra y tapeo: brochettes de quesos, aceitunas y más\n🏺 Clase sobre estilos cerámicos del Noroeste argentino y su manufactura\n✋ Elegís y construís tu propia pieza\n🍽️ Cena andina: causa peruana, vino y soda\n🍹 Bebida extra con costo aparte\n\n🔥 Retirás tu pieza horneada unas 2 semanas después.\n\n¡Te esperamos! 🏺',
   },
 };
 
